@@ -829,7 +829,7 @@ Here, the guard expressions allow specifying boolean conditions. If the guard co
 
 We can rewrite `factorial` using only guards in the following manner:
 
-```haksell
+```haskell
 factorial4 n | n == 0    = 1
              | n > 0     = n * factorial4 (n - 1)
              | otherwise = error "arg must be >= 0"

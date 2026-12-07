@@ -1,12 +1,15 @@
 @import "variables";
 @import "search";
 
+:root { --site-gutter: max(clamp(20px, 4vw, 64px), calc((100% - 1360px) / 2)); }
+
 .blog-mast {
   isolation: isolate;
+  z-index: 2;
   position: relative;
-  background: #252827;
+  background: #262626;
   color: #fbfaf6;
-  padding: 0 max(7vw, calc((100% - 1130px) / 2));
+  padding: 0 var(--site-gutter);
 }
 .blog-mast::before {
   content: "";
@@ -42,16 +45,31 @@
 .mast-nav .search-toggle { color: inherit; }
 .mast-nav #search-panel { color: $text; top: calc(100% - 4px); }
 .contact-footer {
-  padding: 36px max(7vw, calc((100% - 1130px) / 2));
-  background: #eaeae6;
-  color: #08070b;
+  padding: 36px var(--site-gutter);
+  background: #26231f;
+  color: $bg;
   font: 12px/1.6 "IBM Plex Mono", Plex, monospace;
 }
 .contact-footer img { display: block; width: 48px; height: 54px; margin: 0; object-fit: cover; }
 .contact-footer p { margin: 12px 0 4px; }
-.contact-footer a { color: #412b1b; text-decoration: underline; text-underline-offset: 3px; }
+.contact-footer a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .chrome-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 640px) {
   .mast-nav { column-gap: 8px; }
   .mast-links { order: 4; flex-basis: 100%; gap: 4px 14px; }
 }
+
+html, body { background: $bg; }
+body { color: $text; }
+#experience, #experience .role-major {
+  --ground: #{$bg};
+  --ink: #{$text};
+  --quiet: #{$text-muted};
+  --line: #{$border};
+  --oxide: #{$orange};
+}
+#experience .role h3, #experience .resource-link, #experience .companion-link,
+#experience .project-feature h4, .post-list-title a { color: $text; }
+#experience .role .accomplishments p { color: #47413c; }
+#experience .role .date, #experience .timeline-recording .date { color: $text-muted; }
+#experience .role .chips > * { background: #efeae3; border-color: $border; }

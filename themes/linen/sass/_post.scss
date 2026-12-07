@@ -19,7 +19,7 @@
 }
 
 .post-list-date {
-  color: $text-muted;
+  color: #82472f;
   font-size: 0.8em;
   font-family: $font-family-mono;
   white-space: nowrap;
@@ -29,7 +29,7 @@
 
 .post-list-title {
   a {
-    color: $text;
+    color: $link-color;
     text-decoration: none;
     font-size: 1em;
     font-weight: 400;

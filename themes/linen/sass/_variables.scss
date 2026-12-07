@@ -1,16 +1,16 @@
 // Brand
-$orange:       #412b1b;
+$orange:       #654f42;
 
 // Palette — warm near-monochrome
-$bg:           #f5f5f2;
-$text:         #08070b;
-$text-muted:   #615f58;
-$border:       #d4d4cf;
-$border-light: #e6e6e1;
+$bg:           #f8f6f2;
+$text:         #292622;
+$text-muted:   #635c54;
+$border:       #cec6bb;
+$border-light: #e4ded5;
 
 // Legacy color aliases (referenced by various partials)
 $whitesmoke:   #f5f5f5;
-$gainsboro:    #d4d4cf;
+$gainsboro:    #cec6bb;
 $grey-lighter: #ddd;
 $grey-light:   #ccc;
 $grey:         #bbb;
@@ -18,7 +18,7 @@ $grey-dark:    #999;
 $grey-dim:     #666;
 $black-light:  #555;
 $black-dim:    #333;
-$black-deep:   #08070b;
+$black-deep:   #292622;
 
 // Semantic
 $body-bg-color:    $bg;
