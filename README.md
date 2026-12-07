@@ -26,7 +26,7 @@ The site is available at `http://127.0.0.1:1111`.
 
 ## Theme — linen
 
-A minimal, single-column reading theme in `themes/linen/`. Named for its warm off-white background (`#faf9f7`).
+A minimal, single-column reading theme in `themes/linen/`. Named for its cream background (`#f8f7ec`).
 
 The theme is also published as a standalone Zola theme at **[hmemcpy/zola-theme-linen](https://github.com/hmemcpy/zola-theme-linen)**.
 
@@ -35,7 +35,7 @@ The theme is also published as a standalone Zola theme at **[hmemcpy/zola-theme-
 | Layout | Sticky top nav bar + centered single column (860px max) |
 | Fonts | [Gloria Hallelujah](https://fonts.google.com/specimen/Gloria+Hallelujah) (site title), [Lora](https://fonts.google.com/specimen/Lora) (body serif), [JetBrains Mono](https://www.jetbrains.com/lp/mono/) (code) |
 | Icons | [Font Awesome 6](https://fontawesome.com/) |
-| Palette | Warm off-white `#faf9f7` bg · near-black `#1a1a1a` text · orange `#fc6423` for links/accents |
+| Palette | Cream `#f8f7ec` background · near-black `#08070b` text · tobacco `#412b1b` links |
 | Syntax highlighting | Nord theme (built into Zola), with language label header |
 | Post list | Clean date-prefixed list (no cards) |
 | Mobile | Responsive with hamburger nav dropdown |

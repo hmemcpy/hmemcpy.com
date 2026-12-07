@@ -62,15 +62,9 @@
 
 
 {% macro post_collapse_item(page) %}
-<article class="post-item">
-  <header class="post-header">
-    <div class="post-meta">
-      <time datetime="{{ page.date }}">{{ page.date | date(format="%m-%d") }}</time>
-    </div>
-    <div class="post-title">
-      <a class="post-title-link" href="{{ page.permalink }}">{{ page.title }}</a>
-    </div>
-  </header>
+<article class="post-collapse-item">
+  <time class="post-collapse-date" datetime="{{ page.date }}">{{ page.date | date(format="%m-%d") }}</time>
+  <div class="post-collapse-title"><a href="{{ page.permalink }}">{{ page.title }}</a></div>
 </article>
 {% endmacro post_collapse_item %}
 

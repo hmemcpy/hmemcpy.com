@@ -1,16 +1,16 @@
 // Brand
-$orange:       #fc6423;
+$orange:       #412b1b;
 
 // Palette — warm near-monochrome
-$bg:           #faf9f7;
-$text:         #1a1a1a;
-$text-muted:   #6b6b6b;
-$border:       #e8e4e0;
-$border-light: #f0ece8;
+$bg:           #f8f7ec;
+$text:         #08070b;
+$text-muted:   #615f58;
+$border:       #d5d3c9;
+$border-light: #e8e6da;
 
 // Legacy color aliases (referenced by various partials)
 $whitesmoke:   #f5f5f5;
-$gainsboro:    #e8e4e0;
+$gainsboro:    #d5d3c9;
 $grey-lighter: #ddd;
 $grey-light:   #ccc;
 $grey:         #bbb;
@@ -18,7 +18,7 @@ $grey-dark:    #999;
 $grey-dim:     #666;
 $black-light:  #555;
 $black-dim:    #333;
-$black-deep:   #1a1a1a;
+$black-deep:   #08070b;
 
 // Semantic
 $body-bg-color:    $bg;
@@ -33,13 +33,13 @@ $content-max-width: 860px;
 $content-padding:   24px;
 
 // Headband
-$headband-height: 3px;
+$headband-height: 0px;
 $headband-bg:     $orange;
 
 // Typography
-$font-family-base:  "Lora", Georgia, "Times New Roman", serif;
-$font-family-title: "Gloria Hallelujah", cursive;
-$font-family-mono:  "JetBrains Mono", Consolas, "Liberation Mono", Menlo, monospace;
+$font-family-base:  Arimo, Arial, sans-serif;
+$font-family-title: $font-family-base;
+$font-family-mono:  "IBM Plex Mono", Consolas, "Liberation Mono", Menlo, monospace;
 $font-size-base:    18px;
 $line-height-base:  1.8;
 

@@ -35,6 +35,7 @@ menu = [
     {name = "Home",          url = "/"},
     {name = "Archives",      url = "/posts/"},
     {name = "Talks I liked", url = "/talks-i-liked/"},
+    {name = "Career",        url = "/career/"},
     {name = "CV",            url = "/cv.pdf"},
 ]
 
