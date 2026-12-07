@@ -1,5 +1,6 @@
 {% import "macros.html" as macros %}
 
+{% block document %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -43,7 +44,7 @@
 
   <header class="blog-mast">
     {% include "site-nav.html" %}
-    <div class="blog-name"><a href="/">{{ config.title }}</a></div>
+    <div class="blog-name"><a href="/blog/">{{ config.title }}</a></div>
   </header>
 
   <main class="main" id="main-content" tabindex="-1">
@@ -55,3 +56,4 @@
   {% include "site-footer.html" %}
 </body>
 </html>
+{% endblock document %}

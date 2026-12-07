@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% import "macros.html" as macros %}
+
+{% block canonical_url %}{{ current_url }}{% endblock %}
+{% block og_url %}{{ current_url }}{% endblock %}
+
+{% block content %}
+{% if paginator is defined %}
+  {% set entries = paginator.pages %}
+{% else %}
+  {% set home = get_section(path="_index.md") %}
+  {% set entries = home.pages | slice(end=home.paginate_by) %}
+{% endif %}
+<h1 class="visually-hidden">Writing by {{ config.extra.author }}</h1>
+<ul class="post-list">
+  {% for page in entries %}
+    {% if not page.extra.skip_in_feed %}
+      <li class="post-list-item">
+        <time class="post-list-date" datetime="{{ page.date }}">{{ page.date | date(format="%Y-%m-%d") }}</time>
+        <span class="post-list-title"><a href="{{ page.permalink }}">{{ page.title }}</a></span>
+      </li>
+    {% endif %}
+  {% endfor %}
+</ul>
+
+{% if paginator is defined %}
+  {{ macros::pagination(paginator=paginator, first_url="/blog/") }}
+{% elif home.pages | length > home.paginate_by %}
+  <nav class="pagination" aria-label="Older writing"><a rel="next" href="/page/2/">Older posts →</a></nav>
+{% endif %}
+{% endblock content %}

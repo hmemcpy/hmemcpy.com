@@ -1,0 +1,4 @@
+{% extends "writing.html" %}
+{% block document %}
+  {% if paginator.current_index == 1 %}{% include "career.html" %}{% else %}{{ super() }}{% endif %}
+{% endblock document %}

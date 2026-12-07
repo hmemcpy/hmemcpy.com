@@ -1,4 +1,4 @@
 +++
-title = "Igal Tabachnik"
-template = "career.html"
+title = "Career"
+redirect_to = "/"
 +++
