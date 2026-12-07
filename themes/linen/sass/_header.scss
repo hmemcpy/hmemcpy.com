@@ -57,3 +57,10 @@
     background: $orange;
   }
 }
+
+.career-link {
+  font: 12px $font-family-mono;
+  color: $text;
+  padding: 10px;
+}
+.career-link:hover, .nav-menu a:hover { text-decoration: underline; text-underline-offset: 4px; }

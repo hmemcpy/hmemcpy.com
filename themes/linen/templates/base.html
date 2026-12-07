@@ -45,6 +45,7 @@
         <span class="site-title">{{ config.title }}</span>
       </a>
 
+      <a class="career-link" href="{{ get_url(path='career/') }}">Career</a>
       <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="site-navigation" aria-expanded="false">
         <span class="toggle-line"></span>
         <span class="toggle-line"></span>
@@ -64,7 +65,10 @@
       {% endif %}
 
       <div class="header-search" id="header-search">
-        <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
         <input
           type="search"
           id="search-input"
@@ -77,6 +81,7 @@
         >
         <span class="visually-hidden" id="search-hint">Press slash to focus search</span>
         <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
       </div>
     </div>
   </header>
@@ -124,17 +129,31 @@
       var results = document.getElementById('search-results');
       var pagefind;
 
-      try {
-        pagefind = await import('/pagefind/pagefind.js');
-        await pagefind.options({ excerptLength: 12 });
-      } catch(e) {
-        return; // Pagefind not built yet (local dev) — fail silently
+      var toggle = document.querySelector('.search-toggle');
+      var panel = document.getElementById('search-panel');
+      function showSearch(open) {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+        if (open) {
+          var nav = document.querySelector('.site-nav');
+          nav.classList.remove('open');
+          navToggle.setAttribute('aria-expanded', 'false');
+          input.focus();
+        } else {
+          results.hidden = true;
+        }
       }
+      toggle.addEventListener('click', function() { showSearch(panel.hidden); });
 
       async function runSearch(query) {
         if (!query) { results.hidden = true; results.innerHTML = ''; return; }
-        var res = await pagefind.search(query);
+        pagefind = pagefind || import('/pagefind/pagefind.js').then(async function(module) {
+          await module.options({ excerptLength: 12 });
+          return module;
+        });
+        var res = await (await pagefind).search(query);
         var hits = await Promise.all(res.results.slice(0, 8).map(function(r) { return r.data(); }));
+        if (panel.hidden || input.value.trim() !== query) return;
         if (!hits.length) {
           results.innerHTML = '<li class="search-empty">No matching posts</li>';
           results.hidden = false;
@@ -153,22 +172,27 @@
       input.addEventListener('input', function() {
         var query = this.value.trim();
         window.clearTimeout(searchTimer);
-        searchTimer = window.setTimeout(function() { runSearch(query); }, 120);
+        searchTimer = window.setTimeout(function() { runSearch(query).catch(function() {
+          pagefind = null;
+          if (panel.hidden) return;
+          results.textContent = "Search is temporarily unavailable.";
+          results.hidden = false;
+        }); }, 120);
       });
 
       document.addEventListener('click', function(e) {
         if (!document.getElementById('header-search').contains(e.target)) {
-          results.hidden = true;
+          showSearch(false);
         }
       });
 
       document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape') { results.hidden = true; input.blur(); }
-        if (e.key === '/' && document.activeElement !== input
+        if (e.key === 'Escape' && !panel.hidden) { showSearch(false); toggle.focus(); }
+        if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.isContentEditable && document.activeElement !== input
             && document.activeElement.tagName !== 'INPUT'
             && document.activeElement.tagName !== 'TEXTAREA') {
           e.preventDefault();
-          input.focus();
+          showSearch(true);
         }
       });
     })();
