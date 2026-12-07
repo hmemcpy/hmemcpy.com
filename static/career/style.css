@@ -30,7 +30,7 @@
 :root {
   --denim: #9aa8b3;
   --tobacco: #412b1b;
-  --ecru: #f8f7ec;
+  --ecru: #f5f5f2;
   --ground: #e7e4d9;
   --apricot: #d9d0bf;
   --warm-ink: #452b18;
@@ -737,10 +737,10 @@ footer {
 
 /* Paper, ink and fine rules from the editorial design. */
 :root {
-  --ground: #f8f7ec;
+  --ground: #f5f5f2;
   --ink: #08070b;
   --quiet: #615f58;
-  --line: #d5d3c9;
+  --line: #d4d4cf;
   --oxide: #412b1b;
   --sans: Arimo, Arial, sans-serif;
   --heading: var(--sans);
@@ -751,7 +751,7 @@ h1, .column h2, .role h3 { font-weight: 400; letter-spacing: -.045em; }
 .role-major h3, .role-major .accomplishments strong { color: var(--ink); }
 .role .accomplishments p { color: #44433d; border-color: var(--line); font-size: 16px; line-height: 1.5; }
 .role .chips > *, .role .chips > :first-child { background: transparent; color: var(--ink); border: 1px solid var(--line); }
-footer { background: #eceade; }
+footer { background: #eaeae6; }
 @media (min-width: 721px) and (max-width: 1050px) {
   .journey { display: block; }
   .journey > aside { position: static; }
