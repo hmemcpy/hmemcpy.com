@@ -454,6 +454,7 @@ h1 {
 .resource-link img, .timeline-recording img { width: 76px; height: 46px; object-fit: cover; flex: none; }
 .resource-link img[src$=".svg"] { object-fit: contain; }
 .resource-link .link-icon { color: var(--quiet); margin-inline: 4px; }
+.resource-link .project-type { display: inline-block; margin-inline-start: .3em; color: var(--quiet); font: 12px/1.4 var(--sans); }
 .resource-link small { display: block; margin-top: 4px; color: var(--quiet); font: 11px/1.45 var(--mono); }
 .resource-link:hover span, .resource-link:focus-visible span { text-decoration: underline; text-underline-offset: 3px; }
 .actions a,
