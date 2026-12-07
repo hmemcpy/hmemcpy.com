@@ -33,57 +33,17 @@
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
   <link rel="stylesheet" href="{{ get_url(path='linen.css', cachebust=true) }}">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
 </head>
 
-<body>
+<body id="top">
   <a class="skip-link" href="#main-content">Skip to content</a>
 
 
-  <header class="site-header">
-    <div class="header-inner">
-      <a href="{{ config.base_url }}" class="site-brand">
-        <span class="site-title">{{ config.title }}</span>
-      </a>
-
-      <a class="career-link" href="{{ get_url(path='career/') }}">Career</a>
-      <button class="nav-toggle" type="button" aria-label="Toggle navigation" aria-controls="site-navigation" aria-expanded="false">
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-        <span class="toggle-line"></span>
-      </button>
-
-      {% if config.extra.menu %}
-        <nav class="site-nav" id="site-navigation" aria-label="Primary navigation">
-          <ul class="nav-menu">
-            {% for item in config.extra.menu %}
-              <li class="nav-item{% if current_path is defined and current_path == item.url %} active{% endif %}">
-                <a href="{{ item.url }}"{% if current_path is defined and current_path == item.url %} aria-current="page"{% endif %}>{{ item.name }}</a>
-              </li>
-            {% endfor %}
-          </ul>
-        </nav>
-      {% endif %}
-
-      <div class="header-search" id="header-search">
-        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-        </button>
-        <div id="search-panel" hidden>
-        <input
-          type="search"
-          id="search-input"
-          class="search-input"
-          placeholder="Search…"
-          autocomplete="off"
-          aria-label="Search posts"
-          aria-controls="search-results"
-          aria-describedby="search-hint"
-        >
-        <span class="visually-hidden" id="search-hint">Press slash to focus search</span>
-        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
-        </div>
-      </div>
-    </div>
+  <header class="blog-mast">
+    {% include "site-nav.html" %}
+    <div class="blog-name"><a href="/">{{ config.title }}</a></div>
   </header>
 
   <main class="main" id="main-content" tabindex="-1">
@@ -92,110 +52,6 @@
     </div>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      {% if config.extra.social %}
-        <nav class="footer-social" aria-label="Social links">
-          {% for item in config.extra.social %}
-            <a href="{{ item.url }}" aria-label="{{ item.name }}" title="{{ item.name }}" target="_blank" rel="noopener noreferrer">
-              {% if item.icon %}<i class="{{ item.icon }}" aria-hidden="true"></i>{% else %}{{ item.name }}{% endif %}
-            </a>
-          {% endfor %}
-        </nav>
-      {% endif %}
-      <div class="footer-copyright">
-        &copy;
-        {% if config.extra.copyright_since %}{{ config.extra.copyright_since }} &ndash; {% endif %}
-        {% if config.extra.copyright_year %}{{ config.extra.copyright_year }}{% endif %}
-        {% if config.extra.author %}<span class="author">{{ config.extra.author }}</span>{% endif %}
-      </div>
-    </div>
-  </footer>
-
-  <script>
-    // Nav hamburger
-    var navToggle = document.querySelector('.nav-toggle');
-    if (navToggle) {
-      navToggle.addEventListener('click', function() {
-        var nav = document.querySelector('.site-nav');
-        var open = nav.classList.toggle('open');
-        this.setAttribute('aria-expanded', open);
-      });
-    }
-
-    // Search — uses Pagefind JS API directly
-    (async function() {
-      var input   = document.getElementById('search-input');
-      var results = document.getElementById('search-results');
-      var pagefind;
-
-      var toggle = document.querySelector('.search-toggle');
-      var panel = document.getElementById('search-panel');
-      function showSearch(open) {
-        panel.hidden = !open;
-        toggle.setAttribute('aria-expanded', String(open));
-        if (open) {
-          var nav = document.querySelector('.site-nav');
-          nav.classList.remove('open');
-          navToggle.setAttribute('aria-expanded', 'false');
-          input.focus();
-        } else {
-          results.hidden = true;
-        }
-      }
-      toggle.addEventListener('click', function() { showSearch(panel.hidden); });
-
-      async function runSearch(query) {
-        if (!query) { results.hidden = true; results.innerHTML = ''; return; }
-        pagefind = pagefind || import('/pagefind/pagefind.js').then(async function(module) {
-          await module.options({ excerptLength: 12 });
-          return module;
-        });
-        var res = await (await pagefind).search(query);
-        var hits = await Promise.all(res.results.slice(0, 8).map(function(r) { return r.data(); }));
-        if (panel.hidden || input.value.trim() !== query) return;
-        if (!hits.length) {
-          results.innerHTML = '<li class="search-empty">No matching posts</li>';
-          results.hidden = false;
-          return;
-        }
-        results.innerHTML = hits.map(function(hit) {
-          return '<li class="search-result"><a href="' + hit.url + '">'
-            + '<span class="result-title">' + (hit.meta && hit.meta.title ? hit.meta.title : hit.url) + '</span>'
-            + '<span class="result-excerpt">' + hit.excerpt + '</span>'
-            + '</a></li>';
-        }).join('');
-        results.hidden = false;
-      }
-
-      var searchTimer;
-      input.addEventListener('input', function() {
-        var query = this.value.trim();
-        window.clearTimeout(searchTimer);
-        searchTimer = window.setTimeout(function() { runSearch(query).catch(function() {
-          pagefind = null;
-          if (panel.hidden) return;
-          results.textContent = "Search is temporarily unavailable.";
-          results.hidden = false;
-        }); }, 120);
-      });
-
-      document.addEventListener('click', function(e) {
-        if (!document.getElementById('header-search').contains(e.target)) {
-          showSearch(false);
-        }
-      });
-
-      document.addEventListener('keydown', function(e) {
-        if (e.key === 'Escape' && !panel.hidden) { showSearch(false); toggle.focus(); }
-        if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey && !e.target.isContentEditable && document.activeElement !== input
-            && document.activeElement.tagName !== 'INPUT'
-            && document.activeElement.tagName !== 'TEXTAREA') {
-          e.preventDefault();
-          showSearch(true);
-        }
-      });
-    })();
-  </script>
+  {% include "site-footer.html" %}
 </body>
 </html>

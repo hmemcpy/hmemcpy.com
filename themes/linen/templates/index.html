@@ -2,10 +2,7 @@
 {% import "macros.html" as macros %}
 
 {% block content %}
-<header class="writing-mast">
-  <h1>{{ config.title }}</h1>
-  <a href="{{ get_url(path='career/') }}">{{ config.description }}</a>
-</header>
+<h1 class="visually-hidden">Writing by {{ config.extra.author }}</h1>
 <ul class="post-list">
   {% for page in paginator.pages %}
     {% if not page.extra.skip_in_feed %}

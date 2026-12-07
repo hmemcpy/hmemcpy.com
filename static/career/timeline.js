@@ -105,20 +105,3 @@ document.addEventListener("click", (event) => {
     ease: "power2.inOut",
   });
 });
-
-let toastTimer;
-function announce(message) {
-  $(".toast").textContent = message;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => {
-    $(".toast").textContent = "";
-  }, 3200);
-}
-$("#copy").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText("hmemcpy@gmail.com");
-    $("#copy").textContent = "Copied ✓";
-  } catch {
-    announce("Select the email address to copy it.");
-  }
-});

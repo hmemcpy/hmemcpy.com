@@ -36,35 +36,9 @@ a code {
   font-display: swap;
 }
 
-.writing-mast {
-  color: $bg;
-  background: linear-gradient(rgba(24, 25, 24, .78), rgba(24, 25, 24, .78)), url("career/assets/windows.webp") center 56% / cover;
-  padding: clamp(24px, 5vw, 52px);
-  margin-bottom: 2rem;
-  position: relative;
-  isolation: isolate;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: inherit;
-    filter: grayscale(1);
-  }
-
-  h1 { margin: 0; color: inherit; font-size: clamp(44px, 7vw, 76px); }
-  a { color: inherit; font: 13px/2 $font-family-mono; }
-}
-.writing-mast h1, .post-header .post-title {
-  font-weight: 400;
-  letter-spacing: -.04em;
-}
+.post-header .post-title { font-weight: 400; letter-spacing: -.04em; }
 .post-block { max-width: 68ch; margin-inline: auto; }
 .post-header h1.post-title { font-size: clamp(34px, 5vw, 54px); line-height: 1.1; }
 .post-body { overflow-wrap: break-word; }
 .post-body a { text-decoration: underline; text-underline-offset: .16em; }
-.post-list-title a:hover, .writing-mast a:hover { text-decoration: underline; }
-.nav-menu a, .header-search .search-input { font-family: $font-family-mono; font-size: 12px; }
-.header-search .search-input, .header-search .search-results { border-radius: 0; }
-.site-title { font-size: 24px; letter-spacing: -.04em; }
+.post-list-title a:hover { text-decoration: underline; }
