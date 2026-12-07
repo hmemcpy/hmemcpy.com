@@ -32,7 +32,6 @@ copyright_year = "2026"
 twitter_username = "@hmemcpy"
 
 menu = [
-    {name = "Archives",      url = "/posts/"},
     {name = "Talks I liked", url = "/talks-i-liked/"},
     {name = "CV",            url = "/cv.pdf"},
 ]
