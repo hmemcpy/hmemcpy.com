@@ -81,7 +81,7 @@ The one catch with PostgreSQL templates is the connection constraint: `CREATE DA
 
 Before diving into any plumbing, here is that exact same `CustomerRepoSpec` fixed with a single `@@ isolatedDb()` aspect:
 
-```scala
+```scala,hl_lines=18
 object CustomerRepoSpec extends PostgresSpec {
   override def spec =
     suite("CustomerRepo")(
