@@ -432,7 +432,7 @@ h1 {
 .resource-links { --thumbnail-width: clamp(76px, 22%, 104px); display: grid; align-content: start; gap: 4px; }
 .output-group > * { min-height: 96px; }
 .output-group > .paired-output:not(.project-feature) { display: flex; flex-direction: column; justify-content: center; }
-.output-group { border-top: 1px solid var(--line); }
+.career-entry .output-group { border-top: 1px solid var(--line); }
 .resource-link, .timeline-recording .media {
   display: flex;
   align-items: center;
@@ -558,7 +558,7 @@ h1 {
   .output-group:first-child > .resource-link:first-child::before, .timeline-recording .media::before {
     content: "";
     position: absolute;
-    top: 22px;
+    top: var(--connector-top, 22px);
     right: 100%;
     width: var(--bridge);
     border-top: 1px solid var(--line);
@@ -581,7 +581,8 @@ footer h2 {
   grid-template-columns: 1fr 1fr;
   gap: 25px 30px;
 }
-.timeline-recording { margin: 0 0 28px; }
+.timeline-recording .output-group > .companion-link { min-height: auto; }
+.timeline-recording { --connector-top: 50%; margin: 0 0 28px; }
 .project,
 .media {
   display: block;
