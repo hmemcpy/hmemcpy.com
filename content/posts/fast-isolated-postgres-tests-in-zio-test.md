@@ -111,7 +111,7 @@ Let's peel back how it works.
 
 ### Step 1: The `isolatedDb` aspect
 
-This is where the `PerTest.AtLeastR` + `updateService` pattern from [the previous post](/posts/working-with-shared-dependencies-in-zio-test/#modifying-shared-dependencies-for-each-test) pays off. Before each test runs, the aspect clones `test_db`, opens a scoped Doobie `HikariTransactor` for that clone, and replaces `Transactor[Task]` in the test's environment for the duration of that single test:
+This is where the `PerTest.AtLeastR` + `updateService` pattern from [the previous post](/posts/working-with-shared-dependencies-in-zio-test/#modifying-shared-dependencies-for-each-test) pays off. Before each test runs, the aspect clones `test_db`, opens a scoped Doobie `HikariTransactor` for that clone, and replaces `Transactor[Task]` in the test's environment for the duration of that single test (try not to stare directly at the `PerTest` type signature):
 
 ```scala
 import doobie.Transactor
@@ -154,8 +154,6 @@ object PostgresAspects {
     }
 }
 ```
-
-Yes, `TestAspect.PerTest.AtLeastR[PostgresTemplate & Transactor[Task]]` and that `perTest[R <: ..., E]` signature are hideous - even after ZIO 2 dropped `Has[A]`. Look on the bright side: these days your poor coding agent is the one who has to write that eyesore, not you.
 
 ### Step 2: Start Postgres once and migrate `test_db`
 
