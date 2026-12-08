@@ -14,7 +14,7 @@ Here are the tips in no particular order, which made my initial experience much 
 
 ### Brew
 
-[Brew](http://brew.sh/) (short for Homebrew) is like [Chocolatey](https://chocolatey.org/) for Mac! Brew is a package manager which lets you install things from the command line. A more correct comparison would be: `brew cask` is to Mac what `choco` is to Windows: [Cask](https://caskroom.github.io/) is an extension of Brew that lets you install applications, while plain `brew` is for installing from source.
+[Brew](http://brew.sh/) (short for Homebrew) is like [Chocolatey](https://chocolatey.org/) for Mac! Brew is a package manager which lets you install things from the command line. A more correct comparison would be: `brew cask` is to Mac what `choco` is to Windows: [Cask](https://web.archive.org/web/20220603103403/https://caskroom.github.io/) is an extension of Brew that lets you install applications, while plain `brew` is for installing from source.
 
 ### Shell
 

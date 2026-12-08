@@ -21,7 +21,7 @@ While running some of my tests today, I suddenly got an `IndexOutOfRangeExceptio
 
 The code under test was using Tasks to do some work in the background, and was using a fake instance of an `ILogger`, which was created with [FakeItEasy](https://github.com/FakeItEasy/FakeItEasy) and passed to the code under test.
 
-The above stack trace shows a classic symptom of a thread-safety issue. Searching for this issue led me to [this bug report](http://code.google.com/p/fakeiteasy/issues/detail?id=31), where a similar problem was described. Patrik HÃ¤gne, the creator of FakeItEasy, argues that using threading in tests is always problematic, however provides a nice and elegant solution to work around the problem.
+The above stack trace shows a classic symptom of a thread-safety issue. Searching for this issue led me to [this bug report](https://web.archive.org/web/20140210064508/http://code.google.com:80/p/fakeiteasy/issues/detail?id=31), where a similar problem was described. Patrik HÃ¤gne, the creator of FakeItEasy, argues that using threading in tests is always problematic, however provides a nice and elegant solution to work around the problem.
 
 The problem, of course, that the fake instance of the logger was not thread-safe, causing the underlying interceptor to incorrectly record the calls made to the fake logger object. However, when creating fake objects with FakeItEasy, it's possible to specify build options for the fake instance. This is where Patrik's solution comes in: wrap the fake instance with a syncronization interceptor, which can be applied in the following way:
 

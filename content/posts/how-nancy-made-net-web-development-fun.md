@@ -5,7 +5,7 @@ aliases = ["/2014/03/how-nancy-made-net-web-development-fun/"]
 +++
 Let's get this out of the way first: this is **not** a post about how to use [Nancy](http://nancyfx.org/) - there are lots of blog posts out there, written by people far better at it than me!
 
-I am not a web developer. During my career I mostly worked on desktop applications (with occasional dab in the database land, typical CRUD stuff). Over the years my passion for development shifted towards building development tools (Visual Studio, ReSharper plugins), and my dayjob now having a blast building [OzCode](http://www.oz-code.com/), a debugging productivity tool for Visual Studio.
+I am not a web developer. During my career I mostly worked on desktop applications (with occasional dab in the database land, typical CRUD stuff). Over the years my passion for development shifted towards building development tools (Visual Studio, ReSharper plugins), and my dayjob now having a blast building [OzCode](https://web.archive.org/web/20250615123153/https://oz-code.com/), a debugging productivity tool for Visual Studio.
 
 <!-- more -->
 

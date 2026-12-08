@@ -5,7 +5,7 @@ aliases = ["/2019/07/right-fold-superpowers/"]
 +++
 It's amazing how sometimes just having a different framing of the problem helps with developing a much deeper understanding of the problem. I was working through the exercises of the [Data61 Functional Programming course](https://github.com/data61/fp-course), assisted by Brian McKenna's [video streams](https://www.youtube.com/watch?v=NzIZzvbplSM&list=PLly9WMAVMrayYo2c-1E_rIRwBXG_FbLBW), and I came accross a definition of a *right fold* that can be thought of as "constructor replacement":
 
-{% blockquote(author="Tony Morris https://vimeo.com/64673035 Explain List Folds to Yourself") %}
+{% blockquote(author="Tony Morris", source="Explain List Folds to Yourself", url="https://vimeo.com/64673035") %}
 The expression `foldr f z list` replaces in `list`:
  1. Every occurence of the cons constructor `(:)` with `f`
  2. Any occurrence of the nil constructor `[]` with `z`
@@ -13,7 +13,7 @@ The expression `foldr f z list` replaces in `list`:
 
 <!-- more -->
 
-<br/>Or, to put it in a tweet:
+Or, to put it in a tweet:
 <blockquote class="twitter-tweet"><p lang="en" dir="ltr">Intuition for `foldr` as &quot;constructor replacement&quot; is very helpful! <br><br>Given a list:<br><br>1 : 2 : 3 : []<br><br>foldr &quot;replaces&quot; the cons constructor (:) with a function:<br><br>1 `f` 2 `f` 3 `f` []<br><br>e.g.<br>foldr (*) 1 (1 : 2 : 3 : [])<br>replaces : with *, and [] with 1<br>== 1 * 2 * 3 * 1<br>== 6</p>&mdash; Igal Tabachnik (@hmemcpy) <a href="https://twitter.com/hmemcpy/status/1156061465532653568?ref_src=twsrc%5Etfw">July 30, 2019</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 
 So let's use this new intuition to solve some course exercises using right folds only!

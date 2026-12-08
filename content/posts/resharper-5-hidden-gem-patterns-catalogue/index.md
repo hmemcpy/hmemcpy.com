@@ -5,7 +5,7 @@ aliases = ["/2010/02/resharper-5-hidden-gem-patterns-catalogue/"]
 +++
 **[November 16, 2010]** While the information below is still very much relevant, please download the latest version of [ReSharper](http://www.jetbrains.com/resharper/) from JetBrains website.
 
-Have I mentioned that I love ReSharper? While patiently waiting for the 5.0 release to RTM, the team at JetBrains have shipped the [Beta 2 release](http://www.jetbrains.com/resharper/beta/beta.html) (build 1618). This is a very stable, very good improvement over the previous [nightly builds](http://confluence.jetbrains.net/display/ReSharper/ReSharper+5.0+Nightly+Builds).
+Have I mentioned that I love ReSharper? While patiently waiting for the 5.0 release to RTM, the team at JetBrains have shipped the [Beta 2 release](https://web.archive.org/web/20081006141325/http://www.jetbrains.com/resharper/beta/beta.html) (build 1618). This is a very stable, very good improvement over the previous [nightly builds](https://web.archive.org/web/20100211112236/http://confluence.jetbrains.net:80/display/ReSharper/ReSharper+5.0+Nightly+Builds).
 
 <!-- more -->
 

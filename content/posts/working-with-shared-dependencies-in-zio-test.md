@@ -137,7 +137,7 @@ This means that the service layer was created just once (creating a single UUID 
 
 Now that we know how to provide shared dependencies to tests, sometimes there's a need to modify a value/service in the test before it's executed (think of creating a fresh database per test for Postgres Testcontainer integration tests, which is the subject of an upcoming post!).
 
-This is done with [Test Aspects](https://zio.dev/version-1.x/howto/test-effects/#test-aspects). You can think of aspects as functions `ZIO => ZIO`, applying some transformation to the effect before/after its execution. Test Aspects cannot be used to *provide* or *eliminate* requirements from tests, but they can be used to *modify* the environment contained within the test!
+This is done with [Test Aspects](https://web.archive.org/web/20220121112307/https://zio.dev/version-1.x/howto/test-effects/). You can think of aspects as functions `ZIO => ZIO`, applying some transformation to the effect before/after its execution. Test Aspects cannot be used to *provide* or *eliminate* requirements from tests, but they can be used to *modify* the environment contained within the test!
 
 Taking inspiration from the [existing aspects](https://github.com/zio/zio/blob/06259b1bc79ddf548943486aed20d2b455e162be/test/shared/src/main/scala/zio/test/TestAspect.scala), we can create the following *per-test* aspect called `newUuid`:
 

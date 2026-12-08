@@ -65,7 +65,7 @@ There are two ways to set up GitHub pages: per user/organization or per project.
 
 We'll start by creating a repository for our blog. I called mine after the domain name, `hmemcpy.com`. Copy the HTTPS (not SSH) URL of the repository to the clipboard (HTTPS is required for deploying from AppVeyor, see below).
 
-Next, we need to prepare the blog for automated git deployment, by using a plugin called [hexo-deployer-git](https://hexo.io/docs/deployment.html#Git). Install the plugin per instructions. Add the following to the `_config.yml` file (under Deployment):
+Next, we need to prepare the blog for automated git deployment, by using a plugin called [hexo-deployer-git](https://web.archive.org/web/20190913163946/https://hexo.io/docs/deployment.html). Install the plugin per instructions. Add the following to the `_config.yml` file (under Deployment):
 
 ```yml
 # Deployment

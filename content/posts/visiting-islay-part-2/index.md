@@ -5,7 +5,7 @@ aliases = ["/2010/01/visiting-islay-part-2/"]
 +++
 **Note:** this is part 2. Read part 1 of the trip [here](/posts/visiting-islay-part-1/).
 
-Early Saturday morning on Islay, and we are set to go on another adventure! After eating a delicious breakfast that our lovely host prepared for us, we were set to try and explore some more distilleries. Unfortunately there were no tours at Lagavulin and Ardbeg on a Saturday, so we decided to drive to the place where one of my most favorite [pictures](http://www.islayinfo.com/islay-pictures-wallpaper/kilnaughton_bay_1280x859.html) was taken: the Carraig Fhada Lighthouse.
+Early Saturday morning on Islay, and we are set to go on another adventure! After eating a delicious breakfast that our lovely host prepared for us, we were set to try and explore some more distilleries. Unfortunately there were no tours at Lagavulin and Ardbeg on a Saturday, so we decided to drive to the place where one of my most favorite [pictures](https://web.archive.org/web/20210226193707/https://www.islayinfo.com/islay-pictures-wallpaper/kilnaughton_bay_1280x859.html) was taken: the Carraig Fhada Lighthouse.
 
 <!-- more -->
 

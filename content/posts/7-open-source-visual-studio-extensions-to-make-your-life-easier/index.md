@@ -3,7 +3,7 @@ title = "7 open-source Visual Studio Extensions to make your life easier"
 date = 2015-10-28T22:15:19Z
 aliases = ["/2015/10/7-open-source-visual-studio-extensions-to-make-your-life-easier/"]
 +++
-It's time to upgrade your _favorite_ IDE! In this post I will list some of my favorite "off-the-beaten-path" extensions for Visual Studio that make my daily tasks much easier. I will not list the obvious ones, such as [ReSharper](https://www.jetbrains.com/resharper/) and [OzCode](http://www.oz-code.com/) (or even [Web Essentials](http://vswebessentials.com/)), but rather few relatively unknown ones that do some very cool things.
+It's time to upgrade your _favorite_ IDE! In this post I will list some of my favorite "off-the-beaten-path" extensions for Visual Studio that make my daily tasks much easier. I will not list the obvious ones, such as [ReSharper](https://www.jetbrains.com/resharper/) and [OzCode](https://web.archive.org/web/20250615123153/https://oz-code.com/) (or even [Web Essentials](http://vswebessentials.com/)), but rather few relatively unknown ones that do some very cool things.
 
 Are you ready? Let's begin!
 
@@ -37,7 +37,7 @@ Which brings me to:
 
 # Reopen Start Page
 
-Another time saver is [Reopen Start Page](https://visualstudiogallery.msdn.microsoft.com/e64380ab-e3aa-4ac7-aa11-95719c5c91e9) ([source](https://github.com/jlattimer/VSReopenStartPage)), which does exactly what it says - reopens the Visual Studio Start page when you close a solution. Personally, I make use of the recent solutions list on the Start page, which makes it really convenient to open recent solutions!
+Another time saver is [Reopen Start Page](https://visualstudiogallery.msdn.microsoft.com/e64380ab-e3aa-4ac7-aa11-95719c5c91e9) ([source](https://web.archive.org/web/20201110152346/https://github.com/jlattimer/VSReopenStartPage)), which does exactly what it says - reopens the Visual Studio Start page when you close a solution. Personally, I make use of the recent solutions list on the Start page, which makes it really convenient to open recent solutions!
 
 # SaveAllTheTime
 

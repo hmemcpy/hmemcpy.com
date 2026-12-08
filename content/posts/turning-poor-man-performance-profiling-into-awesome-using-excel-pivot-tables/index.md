@@ -23,7 +23,7 @@ This will add a dropdown arrow on the first cell, click it, go to **Text Filters
 
 **3. Split the text into columns using the Text-to-Columns feature**
 
-Tip: you can <strike>skip this step</strike> reduce the number of steps here, if you output your performance text comma-separated.
+Tip: you can ~~skip this step~~ reduce the number of steps here, if you output your performance text comma-separated.
 
 With the first column selected, in the **Data** pane, click **Text to Columns**. First, we're going to split the string by \*PERFORMANCE\*, so select **Fixed Width**, then **Next**. Click and drag the arrow head one character to the right, then press **Finish**.
 {{ image(path="image3.png") }}

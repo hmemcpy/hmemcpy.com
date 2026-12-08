@@ -3,7 +3,7 @@ title = "A case of mysterious spam links!"
 date = 2015-03-03T13:01:13Z
 aliases = ["/2015/03/a-case-of-mysterious-spam-links-injection-by-block/"]
 +++
-**Update:** _I was rightly corrected by the creator of uBlock, those are not links, but CSS selectors inside a `<style>` tag, to cause the offending links to be removed from the page. Furthermore, those particular rules are being fed from AdBlock Plus'_ [_EasyList_](https://easylist.adblockplus.org/en/)_, and they are not related to uBlock._
+**Update:** _I was rightly corrected by the creator of uBlock, those are not links, but CSS selectors inside a `<style>` tag, to cause the offending links to be removed from the page. Furthermore, those particular rules are being fed from AdBlock Plus'_ [_EasyList_](https://web.archive.org/web/20201231225304/https://easylist.adblockplus.org/en/)_, and they are not related to uBlock._
 
 I was tweaking a [Jekyll](http://jekyllrb.com/) theme to match the style of our Bootstrap-based site, when I suddenly noticed an alarming links to porn/spam sites, visible inside Chrome tools:
 

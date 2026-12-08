@@ -7,7 +7,7 @@ There are two ways to install Visual Studio extensions: via VSIX installed from 
 
 <!-- more -->
 
-**TL;DR:** it is possible to register custom Visual Studio extensions by <a href="http://en.wikipedia.org/wiki/Touch_(Unix))">touching</a> (modifying the last accessed date) of the file `extensions.configurationchanged`, which is located in the 
+**TL;DR:** it is possible to register custom Visual Studio extensions by [touching](https://en.wikipedia.org/wiki/Touch_(Unix)) (modifying the last accessed date) of the file `extensions.configurationchanged`, which is located in the
 
 ```
 %VSInstallDir%\Common7\IDE\Extensions
@@ -15,7 +15,7 @@ There are two ways to install Visual Studio extensions: via VSIX installed from 
 
 directory (in Visual Studio 2012 and above). This will cause Visual Studio to reload all the packages - in essence, this is equivalent of installing the package using VSIX from Visual Studio gallery. No devenv /setup required!
 
-**Update:** a better way was found by [Julien Lebosquain](http://blog.lebosquain.net/), without requiring elevation at all! You can run
+**Update:** a better way was found by [Julien Lebosquain](https://web.archive.org/web/20160307005554/http://blog.lebosquain.net/), without requiring elevation at all! You can run
 
 ```
 devenv /updateconfiguration

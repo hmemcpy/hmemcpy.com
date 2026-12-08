@@ -66,7 +66,7 @@ $combined = Join-Path $rootDirectory "mySubdirectory"
 </diff>
 ```
 
-This XML is stored into an `$output` object, which is defined as a .NET `XmlDocument`. The object is than being queried via XPath to get only items of kind *˜file' which are *˜modified'. Finally, only the text of the node is selected.
+This XML is stored into an `$output` object, which is defined as a .NET `XmlDocument`. The object is than being queried via XPath to get only items of kind 'file' which are 'modified'. Finally, only the text of the node is selected.
 
 ```ps
 function Get-SvnDiff($fromRevision, $toRevision)
@@ -81,7 +81,7 @@ Quite a lot is going on in this example, which demonstrate the Power of PowerShe
   * A process is started with the `&` symbol. Can also be started with [Start-Process](http://technet.microsoft.com/en-us/library/hh849848.aspx) for more options.
   * Strings can be formatted with `-f`, however in this case they are a part of an expression, and have to be escaped into their own expression by using `$()`.
   * The `%` symbol is an alias of `foreach`, which is an alias of `ForEach-Object`. Use `Get-Alias -Definition ForEach-Object` to see all the alias definitions, or `Get-Alias %`, for example.
-  * The last line in a function (or selection) is what gets returned (or printed out). In this case, the result of the last line is a single string, containing the value *˜other.txt' (it's the only modified file). If there was more than one result, the return would be an array.
+  * The last line in a function (or selection) is what gets returned (or printed out). In this case, the result of the last line is a single string, containing the value 'other.txt' (it's the only modified file). If there was more than one result, the return would be an array.
   * Finally, to call this method, we use `Get-SvnDiff 1000 2000`, and we can use the pipe operator (`|`) to continue modifying the returned values.
 
 And that's it! Sure, there is way more to know about PowerShell, but this should be more than enough to get started, or at least, not to get lost when reading and writing simple scripts.

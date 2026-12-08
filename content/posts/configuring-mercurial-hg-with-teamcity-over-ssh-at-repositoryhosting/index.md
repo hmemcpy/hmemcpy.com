@@ -3,7 +3,7 @@ title = "Configuring Mercurial (Hg) with TeamCity over SSH at RepositoryHosting"
 date = 2010-09-19T11:30:00Z
 aliases = ["/2010/09/configuring-mercurial-hg-with-teamcity-over-ssh-at-repositoryhosting/"]
 +++
-At [Typemock](http://site.typemock.com/), we're making the change of moving our source control from SVN to Mercurial (Hg). Side note: **Hg** is a symbol for [Mercury](http://en.wikipedia.org/wiki/Mercury_(element) in the periodic table.
+At [Typemock](https://web.archive.org/web/20261114104328/https://site.typemock.com/), we're making the change of moving our source control from SVN to Mercurial (Hg). Side note: **Hg** is a symbol for [Mercury](http://en.wikipedia.org/wiki/Mercury_(element) in the periodic table.
 
 We use [TeamCity](http://www.jetbrains.com/teamcity/) as our continuous integration server, and it took some trickery to configure it to recognize the repository. For this, I will use a repository hosted at [RepositoryHosting](http://repositoryhosting.com/).
 
@@ -30,11 +30,15 @@ Here are the steps required for configuring Mercurial with SSH in TeamCity:
   * Under **HG command path** specify the full path to where TortoiseHg is located (e.g. `C:\Program Files (x86)\TortoiseHg`).
   * Under **Pull changes from** type in the URL of your hosting **without the username**, so that if your URL looks like this: 
 
-  <pre>ssh://hg@mercirual.yourdomain.com/myproject/</pre>
+  ```
+  ssh://hg@mercirual.yourdomain.com/myproject/
+  ```
     
   * omit the **hg@** from the URL, and only specify: 
     
-  <pre>ssh://mercirual.yourdomain.com/myproject/</pre> 
+  ```
+  ssh://mercirual.yourdomain.com/myproject/
+  ```
     
   * Under **User name** type in **hg**. Leave the password blank. 
 {{ image(path="image1.png") }}
@@ -45,7 +49,9 @@ Here are the steps required for configuring Mercurial with SSH in TeamCity:
   2. Open the file **Mercurial.ini** in a text editor, and locate the **[ui]** section
   3. Add (or modify) the following line:
     
-  <pre>ssh = "C:\Program Files (x86)\TortoiseHg\TortoisePlink.exe" -ssh -2 -i "c:\&lt;path to your key&gt;\privateKey.ppk"</pre>
+  ```ini
+  ssh = "C:\Program Files (x86)\TortoiseHg\TortoisePlink.exe" -ssh -2 -i "c:\<path to your key>\privateKey.ppk"
+  ```
     
   Press **Test Connection**. If TeamCity seems to hang at this point, and there are no message boxes appear on your screen (from a process called TortoisePlink.exe),
     

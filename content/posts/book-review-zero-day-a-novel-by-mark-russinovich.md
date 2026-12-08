@@ -7,7 +7,7 @@ aliases = ["/2011/03/book-review-zero-day-a-novel-by-mark-russinovich/"]
 
 <!-- more -->
 
-I first heard about *Zero Day: A Novel* in a <a href="http://player.microsoftpdc.com/Session/1689962d-dea2-48bd-80d8-96e954fa5329" target="_blank">Mysteries of Memory Management (part 1)</a> talk Mark gave at PDC 2010, and was immediately intrigued with the premise - a cyber-terrorism thriller that provides an in-depth look into an unsettling scenario of a coordinated, world-wide cyber-attack. What made this particular take on the subject most appealing to me, is the author's in-depth knowledge of computer threats - from viruses to malware, I was expecting a technically accurate, realistic read, and that's exactly what I got!
+I first heard about *Zero Day: A Novel* in a <a href="https://web.archive.org/web/20110307063942/http://player.microsoftpdc.com:80/Session/1689962d-dea2-48bd-80d8-96e954fa5329" target="_blank">Mysteries of Memory Management (part 1)</a> talk Mark gave at PDC 2010, and was immediately intrigued with the premise - a cyber-terrorism thriller that provides an in-depth look into an unsettling scenario of a coordinated, world-wide cyber-attack. What made this particular take on the subject most appealing to me, is the author's in-depth knowledge of computer threats - from viruses to malware, I was expecting a technically accurate, realistic read, and that's exactly what I got!
 
 Zero Day is Mark Russinovich's debut novel, well-written in such way that appeals both to computer experts and novices. Mark does a great job balancing the technical explanations in such way that they do not bore more tech savvy readers, and do not to overwhelm others. Combined with a fast-paced action, Zero Day is a perfect page turner for anyone!
 

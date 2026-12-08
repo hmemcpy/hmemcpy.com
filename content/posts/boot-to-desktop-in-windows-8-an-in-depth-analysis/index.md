@@ -3,7 +3,7 @@ title = "Boot to desktop in Windows 8: An in-depth analysis"
 date = 2012-09-08T20:40:30Z
 aliases = ["/2012/09/boot-to-desktop-in-windows-8-an-in-depth-analysis/"]
 +++
-One of the most controversial decisions Microsoft made with regards to Windows 8 was the removal of the *classic* Start Menu, and replacing it with the new <strike>Metro</strike>Start screen. Furthermore, Microsoft made it impossible to go immediately to the desktop upon login in Windows 8 - it must be done via the new Start screen too.
+One of the most controversial decisions Microsoft made with regards to Windows 8 was the removal of the *classic* Start Menu, and replacing it with the new ~~Metro~~ Start screen. Furthermore, Microsoft made it impossible to go immediately to the desktop upon login in Windows 8 - it must be done via the new Start screen too.
 
 <!-- more -->
 
@@ -22,7 +22,7 @@ My next step was to take a *snapshot* of all the file and registry activity that
 
 After the reboot, I launched Process Monitor again, and was prompted to save the results of the boot logging into a PML file. I closed Process Monitor, and proceeded [installing the Desktop Experience](http://www.win2012workstation.com/desktop-experience/) in the Server Manager, but not before I took a VM snapshot of the current system state. The system needed to reboot, and once everything had finished installing, upon login I was presented with the new Start screen (having some new icons in it, mainly the Windows Store, and other *client* utilities.
 
-Turning on boot logging again in Process Monitor I rebooted the system again, and after login saved the new results into another PML file. The new file was significantly larger than the previous, probably having to do with new files added to the system. I saved another system snapshot, and reverted to pre-Desktop Experience. What I wanted to do is to see the new files that were added/changed in the system. In order to do that, used the good *˜ol **dir /s** command to list all files in the Windows directory, and its subdirectories, piping the output to a text file. I did the same after reverting to the post-Desktop Experience snapshot. I then loaded the two text files into my favorite diff tool, [Beyond Compare](http://www.scootersoftware.com/moreinfo.php), and proceeded to carefully look at the differences.
+Turning on boot logging again in Process Monitor I rebooted the system again, and after login saved the new results into another PML file. The new file was significantly larger than the previous, probably having to do with new files added to the system. I saved another system snapshot, and reverted to pre-Desktop Experience. What I wanted to do is to see the new files that were added/changed in the system. In order to do that, used the good 'ol **dir /s** command to list all files in the Windows directory, and its subdirectories, piping the output to a text file. I did the same after reverting to the post-Desktop Experience snapshot. I then loaded the two text files into my favorite diff tool, [Beyond Compare](http://www.scootersoftware.com/moreinfo.php), and proceeded to carefully look at the differences.
 
 Many files, having to do with *client* applications, were added to miscellaneous directories under Windows. There were additional references to something that is called **Immersive.UI**. I knew that sounded familiar, so I opened the two PML files side by side, and started looking for *Immersive*. After several identical results, I found a single difference between the two snapshots: a call by **explorer.exe** to a registry key called **ClientExperienceEnabled**, located at
 
@@ -43,7 +43,7 @@ At this point I'll skip the gory details and give you the bottom line: **twinui.
   * that we are licensed for a feature called **explorer-ClientLoginExperienceAllowed** (by using the [SLGetWindowsInformationDWORD](http://msdn.microsoft.com/en-us/library/windows/desktop/aa965835.aspx) API, which is a part of the Windows [Software Licensing API](http://msdn.microsoft.com/en-us/library/windows/desktop/cc296101.aspx), responsible for querying the licensed system features<sup>[1]</sup>
   * that the registry key mentioned above exists, if the two conditions above are true
 
-In conclusion, without modifying protected system files, or otherwise modifying the system to trick **twinui.dll** into thinking we're running on Windows Server, it's currently not possible to have Windows 8 boot into desktop. There are several [tricks](http://www.howtogeek.com/118106/go-directly-to-desktop-mode-in-windows-8-on-login-without-installing-extra-software/) and [utilities](http://retroui.com/) that force Windows 8 into desktop after login, but a *native* way is currently not possible.
+In conclusion, without modifying protected system files, or otherwise modifying the system to trick **twinui.dll** into thinking we're running on Windows Server, it's currently not possible to have Windows 8 boot into desktop. There are several [tricks](https://web.archive.org/web/20161005051908/http://www.howtogeek.com:80/118106/go-directly-to-desktop-mode-in-windows-8-on-login-without-installing-extra-software/) and [utilities](https://web.archive.org/web/20181106105610/http://www.retroui.com/) that force Windows 8 into desktop after login, but a *native* way is currently not possible.
 
 * * *
 

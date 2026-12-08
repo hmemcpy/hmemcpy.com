@@ -9,7 +9,7 @@ I was delighted to talk about [ReSharper](http://www.jetbrains.com/resharper/) a
 
 ALT.NET Tools meetings are series of short demos (about 20 minutes per speaker). It was my first time speaking to a large group of people, and I wasn't sure if I could keep their attention. I ended up giving a good 40 minute talk, and managed to wow everyone in the room during the process!
 
-For the demo I used the following: ReSharper 5.1 (I used the latest [nightly build](http://confluence.jetbrains.net/display/ReSharper/ReSharper+5.1.2+Bugfix+Builds), however the official release is recommended), [Agent Smith Plugin](http://code.google.com/p/agentsmithplugin/) (an open-source code style validation plugin for ReSharper) and Philip Laureano's [LinFu](http://www.codeproject.com/KB/cs/LinFuPart1.aspx) as the demo project.
+For the demo I used the following: ReSharper 5.1 (I used the latest [nightly build](https://web.archive.org/web/20130103145510/http://confluence.jetbrains.net:80/display/ReSharper/ReSharper+5.1.2+Bugfix+Builds), however the official release is recommended), [Agent Smith Plugin](http://code.google.com/p/agentsmithplugin/) (an open-source code style validation plugin for ReSharper) and Philip Laureano's [LinFu](http://www.codeproject.com/KB/cs/LinFuPart1.aspx) as the demo project.
 
   * ### nguid
 

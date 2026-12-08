@@ -9,7 +9,7 @@ In C#, string literals can be represented in two ways:
 
 <!-- more -->
 
-{% blockquote(author="MSDN http://msdn.microsoft.com/en-us/library/aa691090.aspx") %}
+{% blockquote(author="MSDN", source="MSDN Library", url="http://msdn.microsoft.com/en-us/library/aa691090.aspx") %}
 C# supports two forms of string literals: regular string literals and verbatim string literals.
 
 A regular string literal consists of zero or more characters enclosed in double quotes, as in `"hello"`, and may include both simple escape sequences (such as `\t` for the tab character) and hexadecimal and Unicode escape sequences.
@@ -35,7 +35,7 @@ PROJCS["OSGB 1936 / British National Grid",
 
 How would you go about turning this into an escaped string literal (verbatim or regular)?
 
-Being as most programmers are, well, lazy, I didn't want to do yet another find/replace session. I googled for the first thing that came to mind, "Smart Paste Visual Studio 2008". I found this great add-in called [Smart Paster](http://weblogs.asp.net/alex_papadimoulis/archive/2004/05/25/141400.aspx) by Alex Papadimoulis (creator of [TheDailyWTF](http://thedailywtf.com)), which adds a highly configurable "Paste As..." context menu:
+Being as most programmers are, well, lazy, I didn't want to do yet another find/replace session. I googled for the first thing that came to mind, "Smart Paste Visual Studio 2008". I found this great add-in called [Smart Paster](https://web.archive.org/web/20130930221259/http://weblogs.asp.net:80/alex_papadimoulis/archive/2004/05/25/141400.aspx) by Alex Papadimoulis (creator of [TheDailyWTF](http://thedailywtf.com)), which adds a highly configurable "Paste As..." context menu:
 {{ image(path="image.png") }}
 
 And now, all I need to do is "Paste As" string, to get this (with a few tweaks):

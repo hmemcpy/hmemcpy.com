@@ -25,10 +25,12 @@ To begin converting, simply type:
 
 Where `YourProject` is the SVN root of your project. Mercurial will create a new directory, appending the suffix -**hg** (e.g. YourProject-hg), and will use it as a destination. Please note that this may take a long time, depending on the size of your SVN repository.
 
-If you'd like to convert a specific branch, or a specific revision, you can specify [additional options](http://mercurial.selenic.com/wiki/ConvertExtension) to the command.
+If you'd like to convert a specific branch, or a specific revision, you can specify [additional options](https://web.archive.org/web/20221225102051/https://mercurial.selenic.com/wiki/ConvertExtension) to the command.
 
 Once the process is completed, navigate to the destination directory, and use `hg push` to push all the changes to the repository:
 
-<pre>hg push http://bitbucket.org/&lt;username&gt;/YourProject</pre>
+```
+hg push http://bitbucket.org/<username>/YourProject
+```
 
 That's it!

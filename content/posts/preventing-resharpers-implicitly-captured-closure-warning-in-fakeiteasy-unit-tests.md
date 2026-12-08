@@ -33,6 +33,6 @@ To add this information about FakeItEasy's `A.CallTo()` overloads that accept de
 
 Download the XML via [GitHub Gist](https://gist.github.com/hmemcpy/5003775),
 
-This instructs ReSharper to add an instance of the InstantHandleAttribute to a parameter called callSpecification of two CallTo method overloads, once which takes an `Expression<Action>`, the other, which takes an `Expression<Func<T>>`. Save this file as **FakeItEasy.ExternalAnnotations.xml** and place it **_alongside_&nbsp;**FakeItEasy.dll (inside libNET40 of your NuGet package, for example). Reload your solution, and the warnings will now disappear!
+This instructs ReSharper to add an instance of the InstantHandleAttribute to a parameter called callSpecification of two CallTo method overloads, once which takes an `Expression<Action>`, the other, which takes an `Expression<Func<T>>`. Save this file as **FakeItEasy.ExternalAnnotations.xml** and place it **_alongside_** FakeItEasy.dll (inside libNET40 of your NuGet package, for example). Reload your solution, and the warnings will now disappear!
 
 Stay tuned, as I explain in the next blog post how to create those XML annotations easily with a little known ReSharper trick!

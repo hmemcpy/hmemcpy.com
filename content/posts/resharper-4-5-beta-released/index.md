@@ -5,7 +5,7 @@ aliases = ["/2009/03/resharper-4-5-beta-released/"]
 +++
 _[**Update:** this article is now obsolete, and the links below might not work. Please download the latest ReSharper version from the JetBrains website.]_
 
-JetBrains just <a href="http://www.jetbrains.com/resharper/beta.html" target="_blank">announced</a> that ReSharper 4.5 has reached Beta status, and now available to <a href="http://download.jetbrains.com/resharper/ReSharperSetup.4.5.1208.6.msi" target="_blank">download</a>.
+JetBrains just <a href="https://web.archive.org/web/20080829115531/http://www.jetbrains.com/resharper/beta.html" target="_blank">announced</a> that ReSharper 4.5 has reached Beta status, and now available to <a href="http://download.jetbrains.com/resharper/ReSharperSetup.4.5.1208.6.msi" target="_blank">download</a>.
 
 <!-- more -->
 

@@ -46,7 +46,7 @@ Another important tip is to **_use the mouse_** for almost everything! This migh
 
 Even if you can't come up with a good demo in time for the presentation, just focus on the *killer features* of the topic of your presentation. It happened to me way too often that I wanted to show so much, but ended up talking about one particular feature that sparked interest. Less is always more in this case.
 
-Make sure you know your demo by heart. Open Notepad (or your favorite note-taking application) and write down _every step_ of your demo, from creating a new project to adding a new class called *˜AwesomeDemo'. Keep this file open during your presentation, either on another monitor or even another computer (or a phone or a tablet). If you get stuck for any reason, look at it for what to do next.
+Make sure you know your demo by heart. Open Notepad (or your favorite note-taking application) and write down _every step_ of your demo, from creating a new project to adding a new class called 'AwesomeDemo'. Keep this file open during your presentation, either on another monitor or even another computer (or a phone or a tablet). If you get stuck for any reason, look at it for what to do next.
 
 ## **3. KEEP TALKING**
 
