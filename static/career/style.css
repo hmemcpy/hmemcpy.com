@@ -380,12 +380,6 @@ h1 {
   margin-top: 12px;
 }
 
-.chips a {
-  text-decoration: underline;
-  text-decoration-color: currentColor;
-  text-underline-offset: 0.2em;
-}
-.chips a:hover { color: var(--oxide); }
 .role .chips {
   clear: both;
   gap: 6px;
