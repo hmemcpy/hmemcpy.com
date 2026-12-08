@@ -34,7 +34,7 @@ public static void Main(string[] args)
 }
 ```
 
-The syntax is undeniably slick - pairing both divisibility checks into a tuple and matching on them in one `switch` expression reads cleanly (and yes, `.ToList().ForEach` is not exactly idiomatic C# - a plain `foreach` over `Select(FizzBuzz)` works just as well).
+The syntax is undeniably slick - pairing both divisibility checks into a tuple and matching on them in one `switch` expression reads cleanly (and yes, `.ToList().ForEach` feels a bit forced in C# - a plain `foreach` over `Select(FizzBuzz)` works just as well).
 
 Here's the catch: **none** of those "functional" features - not tuples, not pattern matching, not expression-bodied methods, not LINQ - are what actually make this snippet *functional*. What makes it functional is that, right up until the final call to `Console.WriteLine`, every piece of this program is an ***expression***.
 
