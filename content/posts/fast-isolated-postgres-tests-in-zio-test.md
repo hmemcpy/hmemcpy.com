@@ -155,7 +155,7 @@ object PostgresAspects {
 }
 ```
 
-Yes, `TestAspect.PerTest.AtLeastR[PostgresTemplate & Transactor[Task]]` and that `perTest[R <: ..., E]` signature are hideous - even after ZIO 2 dropped `Has[A]`. The whole point is that you write that eyesore once in a helper object and never look at it again.
+Yes, `TestAspect.PerTest.AtLeastR[PostgresTemplate & Transactor[Task]]` and that `perTest[R <: ..., E]` signature are hideous - even after ZIO 2 dropped `Has[A]`. Look on the bright side: these days your poor coding agent is the one who has to write that eyesore, not you.
 
 ### Step 2: Start Postgres once and migrate `test_db`
 
