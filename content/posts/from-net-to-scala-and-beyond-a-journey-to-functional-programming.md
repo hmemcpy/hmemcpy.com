@@ -129,4 +129,6 @@ It only clicked once I stepped into a world where purity was the rule, and saw w
 
 Learning new things is hard, especially with years of experience behind you, and unlearning old habits is even harder. Yet I haven't felt this excited about learning since teaching myself Pascal as a kid. If you've ever felt like you've had [Enough!](/posts/enough/) of fighting mocks, IoC containers, and the same tangled complexity year after year, it's worth stepping into a completely different paradigm just to see how the other half solves it.
 
-*(I later wrote a follow-up about what happened once that paradigm actually flipped in [Becoming Foolish](/posts/becoming-foolish/).)*
+*I also gave a talk based on this post at Wix Engineering, [Journey to Functional Programming](https://www.youtube.com/watch?v=g1EvM4CbUvM), and later wrote a follow-up about what happened once that paradigm actually flipped in [Becoming Foolish](/posts/becoming-foolish/).*
+
+{{ youtube(id="g1EvM4CbUvM") }}

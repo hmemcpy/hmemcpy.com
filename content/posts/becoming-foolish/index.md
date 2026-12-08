@@ -71,3 +71,7 @@ This exact sentiment is echoed in Bret Victor's fantastic and highly entertainin
 We are not our programming language. There is no single "best" paradigm - only a huge, diverse set of ideas, many of them invented decades ago, waiting for us to stop dismissing them because their syntax looks strange. You don't learn a new language every year to add another logo to your CV. You do it to stay foolish enough to entertain a heresy and let the next unfamiliar idea break how you think about software.
 
 The next time someone asks a roomful of developers who learned a new language this year, my hand is going straight up.
+
+*I also gave a talk expanding on these ideas at Wix Engineering, [Beyond Syntax: Searching for the perfect language](https://www.youtube.com/watch?v=BG59pDOn5Jk):*
+
+{{ youtube(id="BG59pDOn5Jk") }}
