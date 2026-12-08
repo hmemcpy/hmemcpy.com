@@ -42,11 +42,15 @@ Seeing this for the first time, trying to wrap my head around it, created a *bug
 
 In one single moment, I suddenly understood the *idea* of Haskell, of why it works the way it does. Everything clicked into place and I finally "understood monads"! To me, it felt like Neo finally coming to terms with the fact that [there is no spoon](https://www.youtube.com/watch?v=uAXtO5dMqEI), and only then is he able to bend it.
 
-I am thankful for [Andrea Magnorsky](https://twitter.com/silverSpoon)'s excellent keynote talk, [Inviting Everyone to the Party](https://www.youtube.com/watch?v=WBu43Tj0zOY), which helped me realize that what I had experienced even has a name: a **paradigm shift**. Coined by [Thomas Kuhn](https://en.wikipedia.org/wiki/Thomas_Kuhn) in his 1962 book [*The Structure of Scientific Revolutions*](https://en.wikipedia.org/wiki/The_Structure_of_Scientific_Revolutions) (since he invented the term, he's allowed to use it without it being a buzzword), it describes the moment an anomaly breaks your established model and your worldview flips all at once - like that classic duck-or-rabbit optical illusion where, once you see the other shape, you can't unsee it.
+I am thankful for [Andrea Magnorsky](https://twitter.com/silverSpoon)'s excellent keynote talk, [Inviting Everyone to the Party](https://www.youtube.com/watch?v=WBu43Tj0zOY), which helped me realize that what I had experienced even has a name: a **paradigm shift**. Coined by [Thomas Kuhn](https://en.wikipedia.org/wiki/Thomas_Kuhn) in his 1962 book [*The Structure of Scientific Revolutions*](https://en.wikipedia.org/wiki/The_Structure_of_Scientific_Revolutions) (since he invented the term, he's allowed to use it without it being a buzzword), it's closely tied to his idea of **incommensurability** - our inability to hold two conflicting models in our heads with the same weight at the same time. One has to win. Like that classic duck-or-rabbit optical illusion, you see one or the other, never both at once.
+
+{{ image(path="duck-rabbit.png", alt="The classic duck-rabbit optical illusion", caption="Rabbit or duck? Fliegende Blätter (1892), public domain.") }}
 
 {% blockquote(author="Thomas Kuhn", source="The Structure of Scientific Revolutions: 50th Anniversary Edition (pg. 78)") %}
 The decision to reject one paradigm is always simultaneously the decision to accept another, and the judgment leading to that decision involves the comparison of both paradigms with nature and with each other.
 {% end %}
+
+Once you see that, a lot of endless debates in our industry suddenly make sense. Imperative/OOP developers and functional purists can argue forever and talk completely past each other, not because one side is dumb, but because neither is willing to entertain a heresy - to step outside their own model long enough to see the other shape.
 
 And as a side effect (no pun intended), something else happened - I realized just how little I actually knew about software. All my expertise in a narrow field was just the tip of the iceberg, and that realization removed the barrier that had kept me from exploring unfamiliar languages and ideas. Where previously I'd shrug them off as irrelevant, I suddenly wanted to know what I was missing.
 
@@ -64,6 +68,6 @@ This exact sentiment is echoed in Bret Victor's fantastic and highly entertainin
 ...you have to say to yourself - "I don't know what I'm doing. We, as a field, don't know what we're doing. We don't know what programming is, we don't know what computing is, we don't even know what a computer is." And once you truly understand that, once you truly believe that - then you're free, and you can think anything.
 {% end %}
 
-We are not our programming language. There is no single "best" paradigm - only a huge, diverse set of ideas, many of them invented decades ago, waiting for us to stop dismissing them because their syntax looks strange. Learning a new language every year isn't about collecting another tool for your resume; it's about staying foolish enough to let the next unfamiliar idea break how you think about software.
+We are not our programming language. There is no single "best" paradigm - only a huge, diverse set of ideas, many of them invented decades ago, waiting for us to stop dismissing them because their syntax looks strange. You don't learn a new language every year to add another logo to your CV. You do it to stay foolish enough to entertain a heresy and let the next unfamiliar idea break how you think about software.
 
 The next time someone asks a roomful of developers who learned a new language this year, my hand is going straight up.
