@@ -16,6 +16,8 @@ In this post, I'll walk through two ways to wire this up:
 1. **A self-contained Testcontainers setup** that migrates a single PostgreSQL template database once and clones it per test in milliseconds - no extra services required.
 2. **Integrating IntegreSQL directly into ZIO Test** using the exact same aspect, when your suite outgrows a single Testcontainer.
 
+*(All the runnable code from this post lives in [hmemcpy/zio-test-postgres](https://github.com/hmemcpy/zio-test-postgres).)*
+
 <!-- more -->
 
 ## The problem: shared containers aren't isolated
@@ -159,11 +161,13 @@ Now for the plumbing behind `PostgresTemplate`: a small `TestDbConfig` (whose fi
 
 ```scala
 import com.dimafeng.testcontainers.PostgreSQLContainer
+import doobie.{Fragment, Transactor}
+import doobie.implicits.*
+import doobie.util.transactor.Strategy
 import org.flywaydb.core.Flyway
 import org.testcontainers.utility.DockerImageName
-import zio._
-
-import java.sql.DriverManager
+import zio.*
+import zio.interop.catz.*
 
 final case class TestDbConfig(
   host: String,
@@ -191,18 +195,12 @@ def migrateFlyway(locations: String*)(cfg: TestDbConfig): Task[Unit] =
 
 final case class PostgresTemplate(
   admin: TestDbConfig,
+  adminXa: Transactor[Task],
   templateDb: String,
   counter: Ref[Long]
 ) {
   def execAdmin(sql: String): Task[Unit] =
-    ZIO.attemptBlocking {
-      val conn = DriverManager.getConnection(admin.jdbcUrl, admin.username, admin.password)
-      try {
-        val stmt = conn.createStatement()
-        try { stmt.execute(sql); () }
-        finally stmt.close()
-      } finally conn.close()
-    }
+    Fragment.const(sql).update.run.transact(adminXa).unit
 
   def cloneDb(schema: Option[String] = None): Task[TestDbConfig] =
     for {
@@ -235,8 +233,20 @@ object PostgresTemplate {
           username = container.username,
           password = container.password
         )
+        // CREATE DATABASE / ALTER DATABASE cannot run inside a transaction block,
+        // so we use Strategy.void (autocommit) on the admin transactor.
+        adminXa = Transactor.strategy.set(
+          Transactor.fromDriverManager[Task](
+            driver = "org.postgresql.Driver",
+            url = admin.jdbcUrl,
+            user = admin.username,
+            password = admin.password,
+            logHandler = None
+          ),
+          Strategy.void
+        )
         counter <- Ref.make(0L)
-        tpl      = PostgresTemplate(admin, templateDb = "test_db", counter)
+        tpl      = PostgresTemplate(admin, adminXa, templateDb = "test_db", counter)
 
         _ <- tpl.execAdmin(s"CREATE DATABASE ${tpl.templateDb} TEMPLATE template0")
         _ <- migrate(admin.copy(database = tpl.templateDb))
@@ -308,14 +318,14 @@ This is what [IntegreSQL](https://github.com/allaboutapps/integresql) was built 
 
 ### A minimal IntegreSQL client in ZIO 2
 
-Because IntegreSQL's API is just five plain JSON endpoints, you don't need a library to talk to it - and its `config` JSON decodes straight into our existing `TestDbConfig`:
+Because IntegreSQL's API is just five plain JSON endpoints, a tiny `zio-http` + `zio-json` client is all you need - and its `config` JSON decodes straight into our existing `TestDbConfig`:
 
 ```scala
-import zio._
-import zio.json._
+import zio.*
+import zio.http.*
+import zio.json.*
+import zio.stream.ZStream
 
-import java.net.URI
-import java.net.http.{HttpClient, HttpRequest, HttpResponse}
 import java.nio.file.{Files, Path}
 import java.security.MessageDigest
 
@@ -331,49 +341,55 @@ object IntegreCodecs {
 }
 import IntegreCodecs.given
 
-final class IntegreSQLClient(baseUrl: String, http: HttpClient) {
-  private def send(req: HttpRequest): Task[HttpResponse[String]] =
-    ZIO.attemptBlocking(http.send(req, HttpResponse.BodyHandlers.ofString()))
+final class IntegreSQLClient(baseUrl: URL, client: Client) {
+  private def request(req: Request): Task[Response] =
+    ZIO.scoped(client.batched(req))
+
+  private def decodeJson[A: JsonDecoder](resp: Response): Task[A] =
+    resp.body.asString.flatMap { body =>
+      ZIO.fromEither(body.fromJson[A]).mapError(msg => new RuntimeException(s"JSON decode failed: $msg ($body)"))
+    }
 
   def initializeTemplate(hash: String)(migrate: TestDbConfig => Task[Unit]): Task[Unit] = {
-    val initReq = HttpRequest
-      .newBuilder(URI.create(s"$baseUrl/api/v1/templates"))
-      .header("Content-Type", "application/json")
-      .POST(HttpRequest.BodyPublishers.ofString(s"""{"hash":"$hash"}"""))
-      .build()
+    val req = Request
+      .post(baseUrl / "api" / "v1" / "templates", Body.fromString(s"""{"hash":"$hash"}"""))
+      .addHeader(Header.ContentType(MediaType.application.json))
 
-    send(initReq).flatMap { resp =>
-      resp.statusCode() match {
-        case 200 =>
+    request(req).flatMap { resp =>
+      resp.status match {
+        case Status.Ok =>
           for {
-            parsed <- ZIO.fromEither(resp.body().fromJson[TemplateResponse]).mapError(new RuntimeException(_))
+            parsed <- decodeJson[TemplateResponse](resp)
             _      <- migrate(parsed.database.config).onError(_ => discardTemplate(hash).ignore)
             _      <- finalizeTemplate(hash)
           } yield ()
-        case 423 =>
+        case Status.Locked =>
           ZIO.unit // already initialized (or initializing) in another process
         case other =>
-          ZIO.fail(new RuntimeException(s"IntegreSQL initializeTemplate failed ($other): ${resp.body()}"))
+          resp.body.asString.flatMap(body =>
+            ZIO.fail(new RuntimeException(s"IntegreSQL initializeTemplate failed ($other): $body"))
+          )
       }
     }
   }
 
   private def finalizeTemplate(hash: String): Task[Unit] =
-    send(HttpRequest.newBuilder(URI.create(s"$baseUrl/api/v1/templates/$hash")).PUT(HttpRequest.BodyPublishers.noBody()).build()).unit
+    request(Request.put(baseUrl / "api" / "v1" / "templates" / hash, Body.empty)).unit
 
   private def discardTemplate(hash: String): Task[Unit] =
-    send(HttpRequest.newBuilder(URI.create(s"$baseUrl/api/v1/templates/$hash")).DELETE().build()).unit
+    request(Request.delete(baseUrl / "api" / "v1" / "templates" / hash)).unit
 
   def getTestDatabase(hash: String): Task[TestDbResponse] =
-    send(HttpRequest.newBuilder(URI.create(s"$baseUrl/api/v1/templates/$hash/tests")).GET().build()).flatMap { resp =>
-      if (resp.statusCode() == 200)
-        ZIO.fromEither(resp.body().fromJson[TestDbResponse]).mapError(new RuntimeException(_))
+    request(Request.get(baseUrl / "api" / "v1" / "templates" / hash / "tests")).flatMap { resp =>
+      if (resp.status == Status.Ok) decodeJson[TestDbResponse](resp)
       else
-        ZIO.fail(new RuntimeException(s"IntegreSQL getTestDatabase failed (${resp.statusCode()}): ${resp.body()}"))
+        resp.body.asString.flatMap(body =>
+          ZIO.fail(new RuntimeException(s"IntegreSQL getTestDatabase failed (${resp.status}): $body"))
+        )
     }
 
   def returnTestDatabase(hash: String, id: Int): Task[Unit] =
-    send(HttpRequest.newBuilder(URI.create(s"$baseUrl/api/v1/templates/$hash/$id")).DELETE().build()).unit
+    request(Request.delete(baseUrl / "api" / "v1" / "templates" / hash / id.toString)).unit
 }
 ```
 
@@ -393,25 +409,34 @@ final case class IntegreTemplate(hash: String, client: IntegreSQLClient) {
 
 object IntegreTemplate {
   def hashDirectory(dir: Path): Task[String] =
-    ZIO.attemptBlocking {
-      val md = MessageDigest.getInstance("MD5")
-      Files.walk(dir).filter(Files.isRegularFile(_)).sorted().forEach { p =>
-        md.update(dir.relativize(p).toString.getBytes)
-        md.update(Files.readAllBytes(p))
-      }
-      md.digest().map("%02x".format(_)).mkString
-    }
+    for {
+      md <- ZIO.attempt(MessageDigest.getInstance("MD5"))
+      _  <- ZStream
+              .fromJavaStreamScoped(ZIO.fromAutoCloseable(ZIO.attemptBlocking(Files.walk(dir))))
+              .filterZIO(p => ZIO.attemptBlocking(Files.isRegularFile(p)))
+              .runCollect
+              .flatMap { paths =>
+                ZIO.foreachDiscard(paths.sorted) { p =>
+                  for {
+                    _ <- ZIO.succeed(md.update(dir.relativize(p).toString.getBytes))
+                    _ <- ZStream.fromPath(p).runForeachChunk(chunk => ZIO.succeed(md.update(chunk.toArray)))
+                  } yield ()
+                }
+              }
+    } yield md.digest().map("%02x".format(_)).mkString
 
   def live(
     baseUrl: String,
     migrationDir: Path,
     migrate: TestDbConfig => Task[Unit]
-  ): ZLayer[Any, Throwable, IntegreTemplate] =
+  ): ZLayer[Client, Throwable, IntegreTemplate] =
     ZLayer.fromZIO {
-      val client = new IntegreSQLClient(baseUrl, HttpClient.newHttpClient())
       for {
-        hash <- hashDirectory(migrationDir)
-        _    <- client.initializeTemplate(hash)(migrate)
+        url   <- ZIO.fromEither(URL.decode(baseUrl))
+        http  <- ZIO.service[Client]
+        client = new IntegreSQLClient(url, http)
+        hash  <- hashDirectory(migrationDir)
+        _     <- client.initializeTemplate(hash)(migrate)
       } yield IntegreTemplate(hash, client)
     }
 }
@@ -429,3 +454,5 @@ Both paths give you full per-test isolation, parallel execution, and specs free 
 
 - **Pick Path 1 (Testcontainers + `PerTest` aspect)** if you want `sbt test` to work out of the box on any machine with Docker and zero extra services to start. Combined with `bootstrap`, one container per JVM is already dramatically faster than running migrations per test.
 - **Pick Path 2 (IntegreSQL)** once you have many integration specs, parallel test workers in CI, or developers re-running individual specs from IntelliJ all day. Hashing migrations and pooling pre-cloned databases eliminates both container startup and `CREATE DATABASE` contention.
+
+If you made it all the way down here, the complete runnable project - including `docker-compose.yml` for IntegreSQL and working tests for both paths - is on GitHub at [hmemcpy/zio-test-postgres](https://github.com/hmemcpy/zio-test-postgres).
