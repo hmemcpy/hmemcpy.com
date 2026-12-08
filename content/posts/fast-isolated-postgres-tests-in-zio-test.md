@@ -26,10 +26,10 @@ Suppose you have a small `CustomerRepo` backed by a `customers` table with a `UN
 
 ```scala
 import doobie.Transactor
-import doobie.implicits._
-import zio._
-import zio.interop.catz._
-import zio.test._
+import doobie.implicits.*
+import zio.*
+import zio.interop.catz.*
+import zio.test.*
 
 object CustomerRepoSpec extends ZIOSpecDefault {
   override def spec =
@@ -105,7 +105,7 @@ object CustomerRepoSpec extends PostgresSpec {
 
 Both tests run in parallel, both insert `"igal@example.com"`, and both pass every single time. Every spec in the JVM shares one Postgres container and one migrated `test_db` template, while `@@ isolatedDb()` quietly gives each test its own cloned database and connection pool - no `provideSome`, no `provideShared`, no layer juggling in your specs.
 
-Let's peel back how it works.
+Here's how it works.
 
 ## Path 1: A single Postgres Testcontainer + a `PerTest` aspect
 
@@ -268,9 +268,9 @@ To avoid booting a new Postgres container in every test file, override `bootstra
 
 ```scala
 import doobie.Transactor
-import zio._
-import zio.interop.catz._
-import zio.test._
+import zio.*
+import zio.interop.catz.*
+import zio.test.*
 
 object SharedPostgres {
   // Placeholder slot replaced per test by `isolatedDb` (opens zero connections)
@@ -302,7 +302,7 @@ abstract class PostgresSpec
 
 ## Path 2: Swapping the backend for IntegreSQL
 
-The DIY Testcontainer setup gets you remarkably far. Once your suite grows to dozens of specs running across parallel JVMs (for example, in CI or with Bazel/Pants), you start hitting the next set of bottlenecks:
+A single Testcontainer gets you pretty far. Once your suite grows to dozens of specs running across parallel JVMs (for example, in CI or with Bazel/Pants), you start hitting the next set of bottlenecks:
 
 1. **Every test JVM still boots its own Postgres container and runs migrations once.**
 2. **PostgreSQL serializes `CREATE DATABASE ... WITH TEMPLATE` on the same template**, so 16 parallel tests cloning at the exact same millisecond queue up behind one another.
@@ -442,17 +442,12 @@ object IntegreTemplate {
 }
 ```
 
-Now `isolatedDb` just swaps `PostgresTemplate` for `IntegreTemplate` (calling `tpl.checkoutDb(schema)` instead of `tpl.cloneDb(schema)`), and `SharedPostgres.bootstrap` swaps `PostgresTemplate.live(...)` for `IntegreTemplate.live(...)`.
+Now `isolatedDb` swaps `PostgresTemplate` for `IntegreTemplate` (calling `tpl.checkoutDb(schema)` instead of `tpl.cloneDb(schema)`), and `SharedPostgres.bootstrap` swaps `PostgresTemplate.live(...)` for `IntegreTemplate.live(...)`, leaving the test specs themselves untouched.
 
-**None of your test specs change by a single line.**
+Locally, the template stays warm in IntegreSQL across test runs until you actually edit a migration file. Re-running a spec from your IDE skips Docker startup *and* Flyway completely - your test connects to a fresh, pre-cloned Postgres database in a couple of milliseconds.
 
-Even better: locally, the template stays warm in IntegreSQL across test runs until you actually edit a migration file. Re-running a spec from your IDE skips Docker startup *and* Flyway completely - your test connects to a fresh, pre-cloned Postgres database in a couple of milliseconds.
+## Summary
 
-## Which path should you pick?
-
-Both paths give you full per-test isolation, parallel execution, and specs free of layer boilerplate:
-
-- **Pick Path 1 (Testcontainers + `PerTest` aspect)** if you want `sbt test` to work out of the box on any machine with Docker and zero extra services to start. Combined with `bootstrap`, one container per JVM is already dramatically faster than running migrations per test.
-- **Pick Path 2 (IntegreSQL)** once you have many integration specs, parallel test workers in CI, or developers re-running individual specs from IntelliJ all day. Hashing migrations and pooling pre-cloned databases eliminates both container startup and `CREATE DATABASE` contention.
+If you just want `sbt test` to work out of the box on any machine with Docker and zero extra services to start, the Testcontainers template setup with `bootstrap` and `@@ isolatedDb()` is already a huge improvement over running migrations per test. Once you have many integration specs, parallel test workers in CI, or developers re-running individual specs from IntelliJ all day, IntegreSQL removes both container startup and `CREATE DATABASE` contention.
 
 If you made it all the way down here, the complete runnable project - including `docker-compose.yml` for IntegreSQL and working tests for both paths - is on GitHub at [hmemcpy/zio-test-postgres](https://github.com/hmemcpy/zio-test-postgres).
