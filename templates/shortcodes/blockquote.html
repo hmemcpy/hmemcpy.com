@@ -1,6 +1,6 @@
-<blockquote{% if source %} cite="{{ source }}"{% endif %}>
+<blockquote{% if url %} cite="{{ url }}"{% endif %}>
     {{ body | markdown | safe }}
     {% if author %}
-    <footer>— {{ author }}{% if source %}, <cite>{{ source }}</cite>{% endif %}</footer>
+    <footer>— {{ author }}{% if source %}, <cite>{% if url %}<a href="{{ url }}" rel="external">{{ source }}</a>{% else %}{{ source }}{% endif %}</cite>{% endif %}</footer>
     {% endif %}
 </blockquote>
