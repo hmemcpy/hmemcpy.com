@@ -155,6 +155,8 @@ object PostgresAspects {
 }
 ```
 
+Yes, `TestAspect.PerTest.AtLeastR[PostgresTemplate & Transactor[Task]]` and that `perTest[R <: ..., E]` signature are hideous - even after ZIO 2 dropped `Has[A]`. The whole point is that you write that eyesore once in a helper object and never look at it again.
+
 ### Step 2: Start Postgres once and migrate `test_db`
 
 Now for the plumbing behind `PostgresTemplate`: a small `TestDbConfig` (whose fields also match IntegreSQL's JSON response in Path 2) and `PostgresTemplate.live`, which boots one container, migrates `test_db` once, and locks it with `ALLOW_CONNECTIONS false`:
