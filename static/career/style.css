@@ -952,6 +952,19 @@ body {
   transform: translateY(-1px);
 }
 
+.explore-secondary {
+  background: rgba(26, 29, 28, 0.72);
+  color: #f3f0e8;
+  border: 1px solid rgba(243, 240, 232, 0.34);
+}
+
+.explore-secondary:hover,
+.explore-secondary:focus-visible {
+  background: rgba(26, 29, 28, 0.92);
+  border-color: var(--tungsten-glow);
+  color: var(--tungsten-glow);
+}
+
 /* Architectural typography & warm tungsten accents on the real timeline */
 #experience {
   --ground: #f5f3ee;
@@ -989,15 +1002,41 @@ body {
 }
 
 /* Active spine, scrollspy & node linked to warm tungsten window glow */
-#spine,
+#spine {
+  background: linear-gradient(
+    to bottom,
+    #c97b36 0%,
+    #a85c24 38%,
+    #7a7e7b 75%,
+    #929590 100%
+  );
+}
+
 #sidefill,
 .spy a[aria-current]:before,
 .role.is-current .node {
   background: var(--tungsten);
 }
 
+.spy a {
+  padding: 5px 8px;
+  border-radius: 3px;
+  transition: background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.spy a.sub {
+  padding-left: 14px;
+}
+
+.spy a:hover {
+  background: rgba(30, 32, 31, 0.05);
+  text-decoration: none;
+}
+
 .spy a[aria-current] {
   color: var(--tungsten);
+  background: rgba(168, 92, 36, 0.09);
 }
 
 .role::before,
@@ -1011,6 +1050,27 @@ body {
   color: #f5f3ee;
   border-color: var(--tungsten);
   transform: translateX(-50%);
+}
+
+/* Active role schematic lights up in warm tungsten on scroll */
+.role .schematic {
+  opacity: 0.62;
+  transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    stroke 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.role .schematic .hot,
+.role .schematic .signal {
+  transition: stroke 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.role.is-current .schematic {
+  opacity: 1;
+}
+
+.role.is-current .schematic .hot,
+.role.is-current .schematic .signal {
+  stroke: var(--tungsten);
 }
 
 /* Clean typographic metadata instead of boxed chip cages */
