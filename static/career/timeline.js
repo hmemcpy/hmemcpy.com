@@ -11,12 +11,51 @@ motion.add("(prefers-reduced-motion: no-preference)", () => {
   gsap.ticker.add(tick);
   gsap.from(".hero-content", { y: 12, duration: 0.65, ease: "power2.out" });
 
-  // Overscan above the crop keeps the frame covered throughout the pan.
+  // Multi-plane 2.5D parallax on the repeating concrete facade hero
   gsap.to(".facade-photo", {
-    yPercent: 16,
+    yPercent: 18,
     ease: "none",
     scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
   });
+  gsap.to(".facade-frame", {
+    yPercent: -10,
+    scale: 1.04,
+    ease: "none",
+    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+  });
+  gsap.to(".hero-content", {
+    yPercent: 5,
+    ease: "none",
+    scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+  });
+
+  // Subtle opposing pointer parallax inside the hero on fine-pointer desktops
+  if (!matchMedia("(pointer: coarse)").matches) {
+    const hero = $(".hero");
+    const photo = $(".facade-photo");
+    const frame = $(".facade-frame");
+    if (hero && photo && frame) {
+      const setPhotoX = gsap.quickTo(photo, "x", { duration: 0.6, ease: "power2.out" });
+      const setPhotoY = gsap.quickTo(photo, "y", { duration: 0.6, ease: "power2.out" });
+      const setFrameX = gsap.quickTo(frame, "x", { duration: 0.5, ease: "power2.out" });
+      const setFrameY = gsap.quickTo(frame, "y", { duration: 0.5, ease: "power2.out" });
+      hero.addEventListener("pointermove", (e) => {
+        const rect = hero.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        setPhotoX(nx * -18);
+        setPhotoY(ny * -10);
+        setFrameX(nx * 22);
+        setFrameY(ny * 12);
+      });
+      hero.addEventListener("pointerleave", () => {
+        setPhotoX(0);
+        setPhotoY(0);
+        setFrameX(0);
+        setFrameY(0);
+      });
+    }
+  }
 
   for (const role of document.querySelectorAll(".role")) {
     gsap.from(role.querySelector(".schematic"), {

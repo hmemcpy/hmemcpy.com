@@ -15,7 +15,7 @@ taxonomies = [
 
 [markdown]
 [markdown.highlighting]
-theme = "nord"
+theme = "gruvbox-dark-medium"
 style = "inline"
 
 [extra]
