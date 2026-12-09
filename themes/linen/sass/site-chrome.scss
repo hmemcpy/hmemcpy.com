@@ -45,13 +45,17 @@
 .mast-nav .search-toggle { color: inherit; }
 .mast-nav #search-panel { color: $text; top: calc(100% - 4px); }
 .contact-footer {
-  padding: 36px var(--site-gutter);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 18px var(--site-gutter);
   background: #26231f;
   color: $bg;
   font: 12px/1.6 "IBM Plex Mono", Plex, monospace;
 }
-.contact-footer img { display: block; width: 48px; height: 54px; margin: 0; object-fit: cover; }
-.contact-footer p { margin: 12px 0 4px; }
+.contact-footer p { margin: 0; }
 .contact-footer a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .chrome-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 @media (max-width: 640px) {
