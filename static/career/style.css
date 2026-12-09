@@ -881,19 +881,9 @@ body {
 
 .facade-photo {
   inset: -18% -4% -10%;
-  z-index: -2;
+  z-index: -1;
   background: url(assets/windows.webp) center 54% / cover no-repeat;
   filter: saturate(0.72) contrast(1.08) brightness(0.76);
-  opacity: 0.92;
-  will-change: transform;
-}
-
-.facade-frame {
-  position: absolute;
-  inset: -6% -3% -8%;
-  z-index: 1;
-  pointer-events: none;
-  background: url(assets/facade-frame.webp) center bottom / cover no-repeat;
   opacity: 0.92;
   will-change: transform;
 }
@@ -1093,10 +1083,4 @@ body {
 footer {
   background: var(--surface);
   border-top: 1px solid var(--line);
-}
-
-@media (max-width: 720px) {
-  .facade-frame {
-    display: none;
-  }
 }
