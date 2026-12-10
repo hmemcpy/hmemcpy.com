@@ -23,13 +23,19 @@ val t: Boolean = FileNotFound
 
 ## Types as sets, values as proofs
 
-Look at just the left-hand side of that first declaration:
+What are values? Let's imagine types as sets, and values elements of those sets. To a programmer, this is completely natural: 
 
 ```scala
-val x: String = ...
+val x: String = "hello"
 ```
 
-If we think of types as *sets of values*, we can read this as a logical proposition: *"there exists a value `x` in the set of `String`s."* Your job as the programmer is to satisfy - to *prove* - that proposition by providing a value (or *term*) from that set.
+If we think of types as *sets of values*, we can read this as a logical proposition:
+
+```scala
+val x: String =
+```
+
+*"there exists a value `x` in the set of `String`s."* Your job as the programmer is to satisfy - to *prove* - that proposition by providing a value (or *term*) from that set. We do that by specifying a (known) value from that set, namely, a valid string that *inhabits* that set. 
 
 Every type defines a set of inhabitants (terms):
 
@@ -37,7 +43,7 @@ Every type defines a set of inhabitants (terms):
 - `Int`, in most languages, has `{ Int.MinValue, ..., -1, 0, 1, ..., Int.MaxValue }`.
 - A function signature like `isEven: Int => Boolean` is a proposition too - it asks for a mapping from every `Int` to a `Boolean`, which can be satisfied for all integers.
 
-So what's invalid about that first line? I said I'd give you a string, and the value I supplied was `42`.
+So what's invalid about that first line? I said I'd give you a string, and the value I supplied was `42`. That value is not a member of the set of Strings, and therefore it's a compilation error. But more importantly - it's an invalid program that the type checker correctly rejects.
 
 ## Moving into your own domain
 
