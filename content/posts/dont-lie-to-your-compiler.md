@@ -39,7 +39,7 @@ val x: String =
 
 Every type defines a set of inhabitants (terms):
 
-- `Boolean` has 2 inhabitants: `true` and `false` (and `FileNotFound` is definitely not one of them).
+- `Boolean` has 2 inhabitants: `true` and `false` (only!)
 - `Int`, in most languages, has `{ Int.MinValue, ..., -1, 0, 1, ..., Int.MaxValue }`.
 - A function signature like `isEven: Int => Boolean` is a proposition too - it asks for a mapping from every `Int` to a `Boolean`, which can be satisfied for all integers.
 
