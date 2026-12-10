@@ -17,7 +17,7 @@ is invalid, and so is:
 val t: Boolean = FileNotFound
 ```
 
-(a small nod to the [classic Daily WTF `FILE_NOT_FOUND` boolean](https://thedailywtf.com/articles/comments/Classic-WTF-What-Is-Truth)), then the next step is a pretty natural one: only allow values that you can actually *prove* to the compiler.
+(a small nod to the [classic Daily WTF](https://thedailywtf.com/articles/comments/Classic-WTF-What-Is-Truth)), then the next step is a pretty natural one: only allow values that you can actually *prove* to the compiler.
 
 <!-- more -->
 
