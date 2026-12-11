@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>[FW]orking in Github - a slightly better workflow? | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;fworking-in-githuba-slightly-better-workflow&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="[FW]orking in Github - a slightly better workflow?">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;fworking-in-githuba-slightly-better-workflow&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">[FW]orking in Github - a slightly better workflow?</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2014-01-06T11:53:06Z">2014-01-06</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          2 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;fworking-in-githuba-slightly-better-workflow.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p><em>If you don't understand the title, I tried to be clever and used <a rel="external" href="http://www.regular-expressions.info/charclass.html">regular expressions</a>. I now have 2 problems.</em></p>
+<span id="continue-reading"></span>
+<p>I've been using git and github for a while now, but only recently found out it's possible to define 2 separate URLs for fetching and pushing. Often times, when I wanted to contribute to an open source project, I had to go through the ceremony of a) forking the repository b) cloning the fork to my machine and c) define an <a rel="external" href="https://help.github.com/articles/syncing-a-fork">upstream remote</a> to keep the fork in sync with the changes from the original repository.</p>
+<p>Defining the upstream repository is my least favorite part of working with git/github - I always have to look up the steps how to do it. Instead of keeping the fork in sync, I just want to be able to <strong>fetch</strong> the changes from the original (upstream) repository, but <strong>push</strong> the changes into my own fork.</p>
+<p>Turns out, git supports this scenario! Normally, when you type <strong>git remote -v</strong>, you get the following output:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="plain"><span class="giallo-l"><span>&gt; git remote -v</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>origin git@github.com:username/MyForkedRepository.git (fetch) </span></span>
+<span class="giallo-l"><span>origin git@github.com:username/MyForkedRepository.git (push)</span></span></code></pre>
+<p>As you can see, the remote <code>origin</code> defines 2 URLs, one with label <em>fetch</em> and one with <em>push</em>. Let's set a different URL for the original, upstream repository (the one to fetch from):</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="plain"><span class="giallo-l"><span>git remote set-url origin git@github.com:NancyFx/Nancy.git</span></span></code></pre>
+<p>And another URL to my own fork (the one to <strong>push</strong> to):</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="plain"><span class="giallo-l"><span>git remote set-url --push origin git@github.com:hmemcpy/Nancy.git</span></span></code></pre>
+<p>And that's it, I can now fetch and push normally, without having to worry about which remote I'm using!</p>
+<p>You can also do this by directly modifying the <code>.git/config</code> file, and adding a separate <code>pushurl</code> value under <code>[remote "origin"]:</code></p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="plain"><span class="giallo-l"><span>...</span></span>
+<span class="giallo-l"><span>[remote &quot;origin&quot;]</span></span>
+<span class="giallo-l"><span> fetch = +refs/heads/*:refs/remotes/origin/*</span></span>
+<span class="giallo-l"><span> url = git@github.com:NancyFx/Nancy.git</span></span>
+<span class="giallo-l"><span> pushurl = git@github.com:hmemcpy/Nancy.git</span></span>
+<span class="giallo-l"><span>...</span></span></code></pre>
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;first-rule-of-unit-testing-dont-do-it-yet&#x2F;" rel="next" title="First Rule of Unit Testing: Don&#x27;t do it! (yet)">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">First Rule of Unit Testing: Don&#x27;t do it! (yet)</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;installing-vsix-extension-via-msi-without-devenv-setup&#x2F;" rel="prev" title="Installing a .vsix Extension via MSI without &quot;devenv &#x2F;setup&quot;">
+        <span class="nav-title">Installing a .vsix Extension via MSI without &quot;devenv &#x2F;setup&quot;</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

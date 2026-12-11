@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How to debug a process that is crashing on startup | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;how-to-debug-a-process-that-is-crashing-on-startup&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="How to debug a process that is crashing on startup">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;how-to-debug-a-process-that-is-crashing-on-startup&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">How to debug a process that is crashing on startup</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2010-12-20T21:51:45Z">2010-12-20</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          2 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;how-to-debug-a-process-that-is-crashing-on-startup.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>Here's a neat trick which allows you to debug a process by attaching a debugger upon process start. It's useful at times when you can't directly launch an application with debugger attached, or you have a process which accepts command line parameters which are not directly under your control (such as <code>QTAgent32.exe</code>, which is the MSTest unit test runner, launched by Visual Studio).</p>
+<span id="continue-reading"></span>
+<p><a rel="external" href="http://blogs.msdn.com/b/greggm/archive/2005/02/21/377663.aspx">Image File Execution Options</a> is a registry facility which allows you, amongst other things, attach a debugger to an application before its execution. Same trick allows, for example, replacing your Windows Task Manager with <a rel="external" href="http://technet.microsoft.com/en-us/sysinternals/bb896653.aspx">Process Explorer</a>, or <code>Notepad.exe</code> with <a rel="external" href="http://www.flos-freeware.ch/notepad2.html">Notepad2</a>.</p>
+<p>Here's how you set it up:</p>
+<ul>
+<li>Run <code>regedit.exe</code></li>
+<li>Go to <code>HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Image File Execution Options</code></li>
+<li>Create a new key named as your exe (example: yourprogram.exe)</li>
+<li>Create a new string value under your exe. The name of the string value is <code>Debugger</code>, and the value is <code>vsjitdebugger.exe</code></li>
+</ul>
+<p>When you run the executable, you will see the Just In Time prompt asking you to select a debugger:</p>
+<p><img src="http://i2.wp.com/i.imgur.com/CCxJz.png" alt="Just-In-Time Debugger" /></p>
+<p>Select either an instance of Visual Studio from the JIT selection dialog, or attach with another debugger of your choosing, such as WinDbg, after which press <strong>No</strong> in the dialog to continue executing the process.</p>
+<p>Don't forget to remove the registry key once done debugging!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;my-talk-at-the-alt-net-israel-tools-meetingresharpers-hidden-gems&#x2F;" rel="next" title="My talk at the ALT.NET Israel Tools meeting - ReSharper&#x27;s Hidden Gems">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">My talk at the ALT.NET Israel Tools meeting - ReSharper&#x27;s Hidden Gems</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;meet-the-marketing-the-dark-side-of-software-development&#x2F;" rel="prev" title="Meet the Marketing - the dark side of software development">
+        <span class="nav-title">Meet the Marketing - the dark side of software development</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Your C# is already functional, but only if you let it | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;your-csharp-is-already-functional&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Your C# is already functional, but only if you let it">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;your-csharp-is-already-functional&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Your C# is already functional, but only if you let it</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2020-03-06T00:00:27Z">2020-03-06</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          5 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;your-csharp-is-already-functional&#x2F;index.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>A few days ago I <a rel="external" href="https://twitter.com/hmemcpy/status/1235287026364276737">tweeted</a> a tiny C# <a rel="external" href="https://en.wikipedia.org/wiki/Fizz_buzz">FizzBuzz</a> snippet using some of the <a rel="external" href="https://docs.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-8">new features in C# 8.0</a>. The tweet "went viral", as the kids say. Quite a few people liked how clean and <em>functional</em> it looked, while others immediately asked why I wasn't just writing it in F# in the first place.</p>
+<blockquote class="twitter-tweet"><p lang="en" dir="ltr">First time writing C# in 4 years :P <a href="https://t.co/m7kM9j9skN">pic.twitter.com/m7kM9j9skN</a></p>&mdash; Igal Tabachnik (@hmemcpy) <a href="https://twitter.com/hmemcpy/status/1235287026364276737?ref_src=twsrc%5Etfw">March 4, 2020</a></blockquote> <script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
+<span id="continue-reading"></span>
+<p>It had been over 4 years since I last wrote C#, and spending that time in functional programming clearly rewired my muscle memory. To me, the snippet looked completely natural - yet plenty of C# developers told me it didn't <em>feel</em> like C# at all. <em>"It looks too functional."</em></p>
+<h2 id="you-keep-using-that-word">You keep using that word...</h2>
+<p>Depending on who you ask, <em>functional</em> means anything from "uses lambdas" to "I need a PhD in category theory". Rather than debating definitions, I want to look at <em>why</em> this tiny FizzBuzz snippet feels functional - because the answer is probably not the part you think.</p>
+<p>Here is the snippet unpacked (with a couple of small tweaks from the screenshot):</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">public static</span><span style="color: #FB4934;"> void</span><span style="color: #B8BB26;"> Main</span><span style="color: #A89984;">(</span><span style="color: #FB4934;">string</span><span style="color: #A89984;">[]</span><span style="color: #FABD2F;"> args</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    string</span><span style="color: #B8BB26;"> FizzBuzz</span><span style="color: #A89984;">(</span><span style="color: #FB4934;">int</span><span style="color: #FABD2F;"> x</span><span style="color: #A89984;">)</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #928374;font-style: italic;">                // Local function, defined as an expression-bodied method</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        (</span><span style="color: #8EC07C;">x %</span><span style="color: #D3869B;"> 3</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #A89984;">,</span><span style="color: #8EC07C;"> x %</span><span style="color: #D3869B;"> 5</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #A89984;">)</span><span style="color: #FB4934;"> switch</span><span style="color: #A89984;"> {</span><span style="color: #928374;font-style: italic;">    // Tuple definition  </span></span>
+<span class="giallo-l"><span style="color: #A89984;">            (</span><span style="color: #D3869B;">true</span><span style="color: #A89984;">,</span><span style="color: #D3869B;"> true</span><span style="color: #A89984;">)</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">FizzBuzz</span><span style="color: #A89984;">&quot;,</span><span style="color: #928374;font-style: italic;">      // Pattern-matching on the tuple values</span></span>
+<span class="giallo-l"><span style="color: #A89984;">            (</span><span style="color: #D3869B;">true</span><span style="color: #A89984;">,</span><span style="color: #83A598;"> _</span><span style="color: #A89984;">)</span><span style="color: #8EC07C;">    =&gt;</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">Fizz</span><span style="color: #A89984;">&quot;,</span><span style="color: #928374;font-style: italic;">          // Discard (_) is used to omit</span></span>
+<span class="giallo-l"><span style="color: #A89984;">            (</span><span style="color: #83A598;">_</span><span style="color: #A89984;">,</span><span style="color: #D3869B;"> true</span><span style="color: #A89984;">)</span><span style="color: #8EC07C;">    =&gt;</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">Buzz</span><span style="color: #A89984;">&quot;,</span><span style="color: #928374;font-style: italic;">          // the values we don&#39;t care about</span></span>
+<span class="giallo-l"><span style="color: #83A598;">            _</span><span style="color: #8EC07C;">            =&gt;</span><span style="color: #83A598;"> x</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">ToString</span><span style="color: #A89984;">()</span><span>     </span></span>
+<span class="giallo-l"><span style="color: #A89984;">        };</span></span>
+<span class="giallo-l"><span>    </span></span>
+<span class="giallo-l"><span style="color: #83A598;">    Enumerable</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Range</span><span style="color: #A89984;">(</span><span style="color: #D3869B;">1</span><span style="color: #A89984;">,</span><span style="color: #D3869B;"> 100</span><span style="color: #A89984;">)</span><span style="color: #928374;font-style: italic;">                 // Make a range of numbers from 1 to 100</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        .</span><span style="color: #B8BB26;">Select</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">FizzBuzz</span><span style="color: #A89984;">).</span><span style="color: #B8BB26;">ToList</span><span style="color: #A89984;">()</span><span style="color: #928374;font-style: italic;">           // Map each number to a corresponding FizzBuzz value</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        .</span><span style="color: #B8BB26;">ForEach</span><span style="color: #A89984;">(</span><span style="color: #83A598;">Console</span><span style="color: #A89984;">.</span><span style="color: #83A598;">WriteLine</span><span style="color: #A89984;">);</span><span style="color: #928374;font-style: italic;">         // Print the result to the console  </span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>The syntax is undeniably slick - pairing both divisibility checks into a tuple and matching on them in one <code>switch</code> expression reads cleanly (and yes, <code>.ToList().ForEach</code> feels a bit forced in C# - a plain <code>foreach</code> over <code>Select(FizzBuzz)</code> works just as well).</p>
+<p>Here's the catch: <strong>none</strong> of those "functional" features - not tuples, not pattern matching, not expression-bodied methods, not LINQ - are what actually make this snippet <em>functional</em>. What makes it functional is that, right up until the final call to <code>Console.WriteLine</code>, every piece of this program is an <em><strong>expression</strong></em>.</p>
+<h2 id="statements-vs-expressions">Statements vs. expressions</h2>
+<p>Simply put, an <em>expression</em> is a question that always has an answer - it evaluates to a value you can pass around, compose, or test. A <em>statement</em>, on the other hand, performs an action and gives you back nothing (<code>void</code>).</p>
+<p>To see why that distinction matters, look at the C# FizzBuzz most of us would write on autopilot:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">public static</span><span style="color: #FB4934;"> void</span><span style="color: #B8BB26;"> Main</span><span style="color: #A89984;">(</span><span style="color: #FB4934;">string</span><span style="color: #A89984;">[]</span><span style="color: #FABD2F;"> args</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    foreach</span><span style="color: #A89984;"> (</span><span style="color: #FB4934;">int</span><span style="color: #8EC07C;"> x</span><span style="color: #FB4934;"> in</span><span style="color: #83A598;"> Enumerable</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Range</span><span style="color: #A89984;">(</span><span style="color: #D3869B;">1</span><span style="color: #A89984;">,</span><span style="color: #D3869B;"> 100</span><span style="color: #A89984;">)) {</span></span>
+<span class="giallo-l"><span style="color: #B8BB26;">        FizzBuzz</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">x</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">public static</span><span style="color: #FB4934;"> void</span><span style="color: #B8BB26;"> FizzBuzz</span><span style="color: #A89984;">(</span><span style="color: #FB4934;">int</span><span style="color: #FABD2F;"> x</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    if</span><span style="color: #A89984;"> (</span><span style="color: #8EC07C;">x %</span><span style="color: #D3869B;"> 3</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #FB4934;"> &amp;&amp;</span><span style="color: #8EC07C;"> x %</span><span style="color: #D3869B;"> 5</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #83A598;">        Console</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">WriteLine</span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">FizzBuzz</span><span style="color: #A89984;">&quot;);</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    else if</span><span style="color: #A89984;"> (</span><span style="color: #8EC07C;">x %</span><span style="color: #D3869B;"> 3</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #83A598;">        Console</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">WriteLine</span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">Fizz</span><span style="color: #A89984;">&quot;);</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    else if</span><span style="color: #A89984;"> (</span><span style="color: #8EC07C;">x %</span><span style="color: #D3869B;"> 5</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #83A598;">        Console</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">WriteLine</span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">Buzz</span><span style="color: #A89984;">&quot;);</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    else</span></span>
+<span class="giallo-l"><span style="color: #83A598;">        Console</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">WriteLine</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">x</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>Nobody would argue this doesn't look like idiomatic C#. Yet even in a toy problem like FizzBuzz, that <code>void</code> return type quietly introduces a handful of classic OOP design headaches.</p>
+<p>First, <code>FizzBuzz</code> mixes two completely different jobs: computing the answer and printing it to the console (Single Responsibility). Because it calls <code>Console.WriteLine</code> directly, it's tightly coupled to standard output (Dependency Inversion). And because it returns <code>void</code>, you can't reuse or test it in isolation without wrapping <code>Console</code> behind an <code>IOutputWriter</code> interface and injecting it. Nobody would actually wire up a DI container for FizzBuzz - taken to its logical extreme, that's how you end up with <a rel="external" href="https://github.com/EnterpriseQualityCoding/FizzBuzzEnterpriseEdition">Enterprise FizzBuzz</a> - yet in real codebases we build entire castles of interfaces, mocks, and DI frameworks to work around this exact pattern.</p>
+<p>Watch what happens when we make one tiny change - no C# 8 syntax, no tuples, no pattern matching - and simply <em>return a value</em>:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">public static</span><span style="color: #FB4934;"> string</span><span style="color: #B8BB26;"> FizzBuzz</span><span style="color: #A89984;">(</span><span style="color: #FB4934;">int</span><span style="color: #FABD2F;"> x</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    if</span><span style="color: #A89984;"> (</span><span style="color: #8EC07C;">x %</span><span style="color: #D3869B;"> 3</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #FB4934;"> &amp;&amp;</span><span style="color: #8EC07C;"> x %</span><span style="color: #D3869B;"> 5</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        return</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">FizzBuzz</span><span style="color: #A89984;">&quot;;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    else if</span><span style="color: #A89984;"> (</span><span style="color: #8EC07C;">x %</span><span style="color: #D3869B;"> 3</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        return</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">Fizz</span><span style="color: #A89984;">&quot;;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    else if</span><span style="color: #A89984;"> (</span><span style="color: #8EC07C;">x %</span><span style="color: #D3869B;"> 5</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 0</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        return</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">Buzz</span><span style="color: #A89984;">&quot;;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    else</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        return</span><span style="color: #83A598;"> x</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">ToString</span><span style="color: #A89984;">();</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>It barely looks like a refactor, yet every one of those design problems just vanished:</p>
+<ol>
+<li>Calling <code>FizzBuzz(x)</code> is now an <em>expression</em> - given a number, it evaluates to a string instead of <code>void</code>.</li>
+<li>It has no side-effects, making it a <em>pure function</em>.</li>
+<li>You can test and reuse it directly - no interfaces, no mocks, no DI container.</li>
+<li>The caller decides what to do with the result (print it, log it, send it over HTTP) - that's no longer <code>FizzBuzz</code>'s problem.</li>
+</ol>
+<p>That single shift is the <em>essence</em> of functional programming: building your logic out of standalone expressions that compute values and hand them back to their callers, pushing all the messy I/O out to the very edge of the application (sometimes called "the end of the world"). OOP developers already have names for this exact idea - "Onion Architecture" or "Ports and Adapters": a pure core of business logic wrapped in a thin imperative shell that talks to the outside world.</p>
+<img src="onion.png" width="400" style="display: block; margin: 0 auto;" />
+<h2 id="your-c-is-already-functional-if-you-let-it">Your C# is already functional (if you let it)</h2>
+<p>The reason my tweet looked "too functional" wasn't because C# lacks functional features. Over the years, C# has steadily adopted expression-oriented tools - LINQ, expression-bodied members, tuples, <code>switch</code> expressions, pattern matching - and the C# team actively encourages them. In his NDC London talk, Bill Wagner makes a great case for dropping old imperative habits and leaning into this style:</p>
+<div class="video-wrapper">
+    <iframe 
+        src="https://www.youtube.com/embed/aUbXGs7YTGo" 
+        title="YouTube video player" 
+        frameborder="0" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+        allowfullscreen>
+    </iframe>
+</div>
+<p>The real obstacle isn't the language; it's muscle memory. C#, Java, and Python all <em>allow</em> expression-oriented code, yet they still make the imperative, <code>void</code>-returning, side-effect-heavy style the path of least resistance. You can write functional C# today, but it takes constant discipline to swim upstream against your own habits.</p>
+<p>If you want expression-oriented thinking to stop feeling like a clever trick and start feeling like default, spend some time in a language like F# or Haskell where it's the only way to work. Even if you come right back to C# afterward, you won't write <code>void</code> methods the same way again.</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;everything-i-learned-about-self-publishing-an-open-source-book&#x2F;" rel="next" title="Everything I learned about self-publishing an open-source book">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Everything I learned about self-publishing an open-source book</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;talks-i-liked&#x2F;" rel="prev" title="Talks I liked">
+        <span class="nav-title">Talks I liked</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

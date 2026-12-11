@@ -1,0 +1,198 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Turning old and busted asynchronous code into new async&#x2F;await-enabled hotness with TaskCompletionSource&lt;T&gt; | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;turning-old-and-busted-asynchronous-code-into-new-asyncawait-enabled-hotness-with-taskcompletionsourcet&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Turning old and busted asynchronous code into new async&#x2F;await-enabled hotness with TaskCompletionSource&lt;T&gt;">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;turning-old-and-busted-asynchronous-code-into-new-asyncawait-enabled-hotness-with-taskcompletionsourcet&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Turning old and busted asynchronous code into new async&#x2F;await-enabled hotness with TaskCompletionSource&lt;T&gt;</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2013-01-30T22:38:36Z">2013-01-30</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          3 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;turning-old-and-busted-asynchronous-code-into-new-asyncawait-enabled-hotness-with-taskcompletionsourcet.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>While working with a client to create a new version of their software, one of the tasks was creating a service that talked to a hardware laser tracker, a device which allows tracking certain points (<em>targets</em>) over a large distance.</p>
+<span id="continue-reading"></span>
+<p>The API provided by the manufacturer was not ideal, to say the least. The API consisted of a managed wrapper over two classes, we'll call them Request and Response, providing asynchronous request and callback operations. For each operation on the Request object, a corresponding Answer operation would arrive asynchronously on the Response object, e.g. if a <code>GetPosition</code> method was called on Request, sometime later an <code>OnGetPositionAnswer</code> method would arrive on the Response object, containing the relevant information.</p>
+<p>One of the requirements was to be able to wait for several of such callbacks to arrive, before doing another operation. Several options were considered, among them <a rel="external" href="http://www.introtorx.com/">Reactive Extensions (Rx)</a> and <a rel="external" href="http://msdn.microsoft.com/en-us/devlabs/gg585582.aspx">TPL Dataflow</a>. In the end, I chose an approach based on the <a rel="external" href="http://msdn.microsoft.com/en-us/library/dd449174.aspx"><code>TaskCompletionSource&lt;T&gt;</code></a> class (part of the TPL), which I describe below.</p>
+<p>Having exposed a .NET event in the Response object for each of the callbacks we were interested in, I defined a following method, returning a <code>Task&lt;T&gt;</code>, where <code>T</code> was the object that contained the data I required:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">public</span><span style="color: #FABD2F;"> Task</span><span style="color: #A89984;">&lt;</span><span style="color: #FABD2F;">PositionData</span><span style="color: #A89984;">&gt;</span><span style="color: #B8BB26;"> GetPositionAsync</span><span style="color: #A89984;">()</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">    var</span><span style="color: #8EC07C;"> tcs =</span><span style="color: #B8BB26;"> TaskCompletionSourc</span><span style="color: #A89984;">&lt;</span><span style="color: #FABD2F;">PositionData</span><span style="color: #A89984;">&gt;();</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">    // subscribe to the callback before firing the request</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    _response</span><span style="color: #A89984;">.</span><span style="color: #83A598;">GetPositionAnswer</span><span style="color: #8EC07C;"> +=</span><span style="color: #A89984;"> (</span><span style="color: #FABD2F;">sender</span><span style="color: #A89984;">,</span><span style="color: #FABD2F;"> args</span><span style="color: #A89984;">)</span><span style="color: #8EC07C;"> =&gt;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    {</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">        PositionData</span><span style="color: #8EC07C;"> data = ..</span><span>. </span><span style="color: #928374;font-style: italic;">// translate position data from the event&#39;s arguments</span></span>
+<span class="giallo-l"><span>	</span></span>
+<span class="giallo-l"><span style="color: #83A598;">        tcs</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">SetResult</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">data</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    };</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">    // perform the actual operation (method is asynchronous, returns immediately)</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    _request</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">GetPosition</span><span style="color: #A89984;">();</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">    return</span><span style="color: #83A598;"> tcs</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Task</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>And it worked great! The caller of <code>GetPositionAsync</code> now had a task which he can either <code>await</code> (if using .NET 4.5, or in .NET 4.0 using Async Targeting Pack (now known as <a rel="external" href="http://nuget.org/packages/Microsoft.Bcl.Async">Microsoft.Bcl.Async</a>), but only if running in Visual Studio 2012), or using plain old methods, available on the Task object.</p>
+<p>However, upon calling this method a second time, an <code>InvalidOperationException</code> <em><strong>An attempt was made to transition a task to a final state when it had already completed.</strong></em> was thrown on the <code>tcs.SetResult(data)</code> line. It took me a second to realize the bug, can you see it?</p>
+<p>The problem occurred because the event handler was not unsubscribed from, after the task had completed! Since the handler is a lambda expression, it captured the variable <code>tcs</code> when it was created. When we called <code>GetPositionAsync()</code> the second time, we made another subscription to the event handler, but when it fired, the first subscription was handled first, attempting to set the result of the <strong>first</strong> <code>TaskCompletionSource</code> instance, which had, of course, already finished.</p>
+<p>Unsubscribing from an anonymous method (or a lambda expression) is possible, but not very pretty. It requires a small abuse of the C# syntax, to have the handler stored in a local variable, then subscribed and unsubscribed from. After a bit of tweaking, this was the end result, solving the problem:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">public</span><span style="color: #FABD2F;"> Task</span><span style="color: #A89984;">&lt;</span><span style="color: #FABD2F;">PositionData</span><span style="color: #A89984;">&gt;</span><span style="color: #B8BB26;"> GetPositionAsync</span><span style="color: #A89984;">()</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">    var</span><span style="color: #8EC07C;"> tcs = new</span><span style="color: #FABD2F;"> TaskCompletionSource</span><span style="color: #A89984;">&lt;</span><span style="color: #FABD2F;">PositionData</span><span style="color: #A89984;">&gt;();</span></span>
+<span class="giallo-l"><span>   </span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">    // Declare and initialize a local variable of type EventHandler to null</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">    // This is needed to use the variable inside the lambda expression body</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    EventHandler</span><span style="color: #8EC07C;"> handler =</span><span style="color: #D3869B;"> null</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #8EC07C;">    handler +=</span><span style="color: #A89984;"> (</span><span style="color: #FABD2F;">sender</span><span style="color: #A89984;">,</span><span style="color: #FABD2F;"> args</span><span style="color: #A89984;">)</span><span style="color: #8EC07C;"> =&gt;</span><span> </span></span>
+<span class="giallo-l"><span style="color: #A89984;">    {</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">        PositionData</span><span style="color: #8EC07C;"> data = ..</span><span>. </span><span style="color: #928374;font-style: italic;">// get the data from event args</span></span>
+<span class="giallo-l"><span>        </span></span>
+<span class="giallo-l"><span style="color: #83A598;">        tcs</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">SetResult</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">data</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span>        </span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">        // unsubscribe from the event handler when task is complete</span></span>
+<span class="giallo-l"><span style="color: #83A598;">        _response</span><span style="color: #A89984;">.</span><span style="color: #83A598;">GetPositionAnswer</span><span style="color: #8EC07C;"> -= handler</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    };</span></span>
+<span class="giallo-l"><span>    </span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">    // subscribe to the event handler before executing the operation</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    _response</span><span style="color: #A89984;">.</span><span style="color: #83A598;">GetPositionAnswer</span><span style="color: #8EC07C;"> += handler</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span>    </span></span>
+<span class="giallo-l"><span style="color: #83A598;">    _request</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">GetPosition</span><span style="color: #A89984;">();</span></span>
+<span class="giallo-l"><span>    </span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    return</span><span style="color: #83A598;"> tcs</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Task</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>It's not very pretty, but it does the job. If anyone has a better suggestion, please leave a comment!</p>
+<p>Until next time, happy asyncing!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;running-multithreaded-unit-tests-with-fakeiteasy&#x2F;" rel="next" title="Running multithreaded unit tests with FakeItEasy">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Running multithreaded unit tests with FakeItEasy</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;preventing-resharpers-implicitly-captured-closure-warning-in-fakeiteasy-unit-tests&#x2F;" rel="prev" title="Preventing ReSharper&#x27;s &#x27;implicitly captured closure&#x27; warning in FakeItEasy unit tests">
+        <span class="nav-title">Preventing ReSharper&#x27;s &#x27;implicitly captured closure&#x27; warning in FakeItEasy unit tests</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

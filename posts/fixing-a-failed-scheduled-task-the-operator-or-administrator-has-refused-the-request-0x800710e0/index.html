@@ -1,0 +1,153 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fixing a failed scheduled task: The operator or administrator has refused the request 0x800710E0 | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;fixing-a-failed-scheduled-task-the-operator-or-administrator-has-refused-the-request-0x800710e0&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fixing a failed scheduled task: The operator or administrator has refused the request 0x800710E0">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;fixing-a-failed-scheduled-task-the-operator-or-administrator-has-refused-the-request-0x800710e0&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Fixing a failed scheduled task: The operator or administrator has refused the request 0x800710E0</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2012-10-04T11:10:26Z">2012-10-04</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          1 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;fixing-a-failed-scheduled-task-the-operator-or-administrator-has-refused-the-request-0x800710e0.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>I use the incredible <a rel="external" href="http://www.voidtools.com/">Everything</a> to find files on my computers. It's very fast and I have bound it to Win-Z (but not on Windows 8, more on that in another post) for easy access.</p>
+<span id="continue-reading"></span>
+<p>Unfortunately, the author of this tool did not sign it with a code-signing certificate, and upon log-on, a yellow UAC prompt always asks me if I want to run it.</p>
+<p>As a workaround, there's a way to <a rel="external" href="http://www.voidtools.com/faq.php#How_do_I_bypass_the_UAC_to_run__Everything__with_administrative_privileges_on_system_startup">start Everything as a Scheduled Task</a> in Windows. However, the tutorial misses one important step - if your computer is not running on AC power, the task will fail to start with the error: <strong>The operator or administrator has refused the request 0x800710E0</strong>.</p>
+<p>The solution is not immediately obvious, but it's an incredibly simple one - in the <strong>Conditions</strong> tab of the task's properties, simply uncheck the first option in Power:</p>
+<p><img src="http://i1.wp.com/hmemcpy.com/wp-content/uploads/2012/10/image2.png" alt="" /></p>
+<p>After pressing OK the task will start successfully!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;installing-windows-8-on-hp-elitebook-8570w&#x2F;" rel="next" title="Installing Windows 8 on HP EliteBook 8570w">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Installing Windows 8 on HP EliteBook 8570w</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;10-tips-for-making-your-technical-presentation-awesome&#x2F;" rel="prev" title="10 tips for making your technical presentation awesome!">
+        <span class="nav-title">10 tips for making your technical presentation awesome!</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Visual Studio 2010 bug: NullReferenceException when opening any file, caused by a docked add-in tool window | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;visual-studio-2010-bug-when-opening-any-file-caused-by-docked-addin-tool-window&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Visual Studio 2010 bug: NullReferenceException when opening any file, caused by a docked add-in tool window">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;visual-studio-2010-bug-when-opening-any-file-caused-by-docked-addin-tool-window&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Visual Studio 2010 bug: NullReferenceException when opening any file, caused by a docked add-in tool window</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2010-06-27T07:04:44Z">2010-06-27</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          1 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;visual-studio-2010-bug-when-opening-any-file-caused-by-docked-addin-tool-window.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>Here's an issue I've been struggling with: it seems that by accessing a certain property of a <em>docked</em> tool window of an add-in, an exception is thrown somewhere inside Visual Studio 2010. It's caught internally, and the exception message, <em>Object reference is not set to an instance of an object</em>, is shown whenever I was trying to open any file (code or otherwise).</p>
+<span id="continue-reading"></span>
+<p>Here's the offending code (this <strong>OnConnection</strong> method belongs to a C# Add-in code, it's pre-generated when you create a new Add-in for Visual Studio):</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">public</span><span style="color: #FB4934;"> void</span><span style="color: #B8BB26;"> OnConnection</span><span style="color: #A89984;">(</span><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> application</span><span style="color: #A89984;">,</span><span style="color: #FABD2F;"> ext_ConnectMode connectMode</span><span style="color: #A89984;">,</span><span style="color: #FB4934;"> object</span><span style="color: #FABD2F;"> addInInst</span><span style="color: #A89984;">,</span><span style="color: #FE8019;"> ref</span><span style="color: #FABD2F;"> Array custom</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #8EC07C;">  _applicationObject =</span><span style="color: #A89984;"> (</span><span style="color: #FABD2F;">DTE2</span><span style="color: #A89984;">)</span><span style="color: #8EC07C;">application</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #8EC07C;">  _addInInstance =</span><span style="color: #A89984;"> (</span><span style="color: #FABD2F;">AddIn</span><span style="color: #A89984;">)</span><span style="color: #8EC07C;">addInInst</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  const</span><span style="color: #FB4934;"> string</span><span style="color: #8EC07C;"> guidString =</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">{7CAB9543-0A69-4971-B154-01BC2DAAE2ED}</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  object</span><span style="color: #8EC07C;"> dummy =</span><span style="color: #D3869B;"> null</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  var</span><span style="color: #8EC07C;"> windows =</span><span style="color: #A89984;"> (</span><span style="color: #FABD2F;">Windows2</span><span style="color: #A89984;">)</span><span style="color: #83A598;">_applicationObject</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Windows</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  var</span><span style="color: #8EC07C;"> buggyWindow =</span><span style="color: #83A598;"> windows</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">CreateToolWindow2</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">_addInInstance</span><span style="color: #A89984;">,</span><span style="color: #83A598;"> Assembly</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">GetExecutingAssembly</span><span style="color: #A89984;">().</span><span style="color: #83A598;">Location</span><span style="color: #A89984;">,</span><span style="color: #8EC07C;"> typeof</span><span style="color: #A89984;">(</span><span style="color: #FABD2F;">WindowControl</span><span style="color: #A89984;">).</span><span style="color: #83A598;">FullName</span><span style="color: #A89984;">, &quot;</span><span style="color: #B8BB26;">Buggy</span><span style="color: #A89984;">&quot;,</span><span style="color: #8EC07C;"> guidString</span><span style="color: #A89984;">,</span><span style="color: #FE8019;"> ref</span><span style="color: #8EC07C;"> dummy</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #83A598;">  buggyWindow</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Visible</span><span style="color: #8EC07C;"> =</span><span style="color: #D3869B;"> true</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  if</span><span style="color: #A89984;"> (</span><span style="color: #83A598;">buggyWindow</span><span style="color: #A89984;">.</span><span style="color: #83A598;">LinkedWindowFrame</span><span style="color: #A89984;">.</span><span style="color: #83A598;">LinkedWindows</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Count</span><span style="color: #8EC07C;"> ==</span><span style="color: #D3869B;"> 1</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  {</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">    // does not matter what happens here.</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>It seems that accessing the window's <strong>LinkedWindowFrame.LinkedWindows</strong> property causes a corruption when the add-in is docked, which will manifest itself upon attempting to open a file.</p>
+<p>I submitted this issue to <a rel="external" href="https://connect.microsoft.com/VisualStudio/feedback/details/554999/object-reference-is-not-set-to-an-instance-of-an-object-appears-when-opening-any-file-in-solution-caused-by-a-docked-add-in-tool-window">Connect</a>, including steps to reproduce.</p>
+<p><strong>Update:</strong> It seems that the issue was fixed! Microsoft will include the fix in the next Visual Studio 2010 update!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;turning-poor-man-performance-profiling-into-awesome-using-excel-pivot-tables&#x2F;" rel="next" title="Turning poor man&#x27;s performance profiling into awesome using Excel and Pivot Tables">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Turning poor man&#x27;s performance profiling into awesome using Excel and Pivot Tables</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;ever-wanted-to-know-why-you-got-the-badge-on-stackoverflow-now-you-can&#x2F;" rel="prev" title="Ever wanted to know why you got the badge on StackOverflow? Now you can!">
+        <span class="nav-title">Ever wanted to know why you got the badge on StackOverflow? Now you can!</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

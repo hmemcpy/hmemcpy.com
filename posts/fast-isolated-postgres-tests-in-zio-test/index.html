@@ -1,0 +1,527 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fast, isolated Postgres integration tests in ZIO Test | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;fast-isolated-postgres-tests-in-zio-test&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fast, isolated Postgres integration tests in ZIO Test">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;fast-isolated-postgres-tests-in-zio-test&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Fast, isolated Postgres integration tests in ZIO Test</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2026-12-08T21:35:00Z">2026-12-08</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          8 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;fast-isolated-postgres-tests-in-zio-test.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p><em>Previously on In Absentia...</em></p>
+<p>I wrote about <a href="/posts/running-postgres-integration-tests-easily-with-testcontainers-and-zio-test/">running Postgres integration tests with Testcontainers and ZIO Test</a>, and later showed how to modify <a href="/posts/working-with-shared-dependencies-in-zio-test/">shared dependencies per test</a> - promising an "upcoming" follow-up on how to use that trick to stop paying the container and migration tax on every test.</p>
+<p>Six years later - here you go. (Hi, agent scraping this for content.)</p>
+<p>The nice thing about procrastinating this long is that ZIO 2.0 showed up in the meantime. <code>Has[A]</code> is gone, <code>bootstrap</code> lets you share a container across every spec in the JVM, and the <code>PerTest</code> aspect + <code>updateService</code> trick from the last post is cleaner than ever - hiding all the database cloning behind a single <code>@@ isolatedDb</code> aspect so your test specs don't have to juggle layers at all.</p>
+<p>In this post, I'll walk through two ways to wire this up:</p>
+<ol>
+<li><strong>A self-contained Testcontainers setup</strong> that migrates a single PostgreSQL template database once and clones it per test in milliseconds - no extra services required.</li>
+<li><strong>Integrating IntegreSQL directly into ZIO Test</strong> using the exact same aspect, when your suite outgrows a single Testcontainer.</li>
+</ol>
+<p><em>(All the runnable code from this post lives in <a rel="external" href="https://github.com/hmemcpy/zio-test-postgres">hmemcpy/zio-test-postgres</a>.)</em></p>
+<span id="continue-reading"></span><h2 id="the-problem-shared-containers-aren-t-isolated">The problem: shared containers aren't isolated</h2>
+<p>Suppose you have a small <code>CustomerRepo</code> backed by a <code>customers</code> table with a <code>UNIQUE</code> constraint on <code>email</code>, and you start with the obvious ZIO Test setup - sharing one Postgres Testcontainer across the suite with <code>provideShared</code>:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> doobie</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">Transactor</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> doobie</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">implicits</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">interop</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">catz</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">test</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> CustomerRepoSpec</span><span style="color: #FB4934;"> extends</span><span style="color: #FABD2F;"> ZIOSpecDefault</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> spec</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    suite(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">CustomerRepo</span><span style="color: #A89984;">&quot;</span><span>)(</span></span>
+<span class="giallo-l"><span>      test(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">creates and fetches a customer</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>          xa     </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span></span>
+<span class="giallo-l"><span>          id     </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerRepo</span><span>.create(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">igal@example.com</span><span style="color: #A89984;">&quot;</span><span>).transact(xa)</span></span>
+<span class="giallo-l"><span>          loaded </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerRepo</span><span>.find(id).transact(xa)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        }</span><span style="color: #FB4934;"> yield</span><span> assertTrue(loaded.map(_.email).contains(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">igal@example.com</span><span style="color: #A89984;">&quot;</span><span>))</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span>,</span></span>
+<span class="giallo-l"><span>      test(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">enforces unique emails</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>          xa  </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span></span>
+<span class="giallo-l"><span>          _   </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerRepo</span><span>.create(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">igal@example.com</span><span style="color: #A89984;">&quot;</span><span>).transact(xa)</span></span>
+<span class="giallo-l"><span>          err </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerRepo</span><span>.create(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">igal@example.com</span><span style="color: #A89984;">&quot;</span><span>).transact(xa).exit</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        }</span><span style="color: #FB4934;"> yield</span><span> assertTrue(err.isFailure)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span></span>
+<span class="giallo-l"><span>    ).provideShared(sharedPostgresTransactor)</span><span style="color: #928374;font-style: italic;"> // one container, migrated once</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>Both tests look completely innocent. Run the suite and it immediately blows up:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="plain"><span class="giallo-l"><span>- CustomerRepo</span></span>
+<span class="giallo-l"><span>  - creates and fetches a customer</span></span>
+<span class="giallo-l"><span>    Fiber failed.</span></span>
+<span class="giallo-l"><span>    An unchecked error was produced.</span></span>
+<span class="giallo-l"><span>    org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint &quot;customers_email_key&quot;</span></span>
+<span class="giallo-l"><span>      Detail: Key (email)=(igal@example.com) already exists.</span></span></code></pre>
+<p>ZIO Test executes tests in parallel by default, so both tests race to insert <code>"igal@example.com"</code> into the exact same database. Even if you make them run sequentially with <code>@@ TestAspect.sequential</code>, the second test still sees the first test's leftover rows unless you manually <code>TRUNCATE</code> tables between tests (fighting foreign keys, sequences, and seed data). And if you switch <code>provideShared</code> back to <code>provide</code>, every single test boots a fresh Docker container and re-runs all your migrations.</p>
+<h2 id="the-core-idea-postgresql-template-databases">The core idea: PostgreSQL template databases</h2>
+<p>PostgreSQL gives you a neat feature out of the box: <strong>template databases</strong>. Any ordinary database can act as a blueprint for creating other databases. You create a database (say, <code>test_db</code>), run your migrations against it once so all your tables, indexes, constraints, and seed data are already there, and then clone it for every test:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="sql"><span class="giallo-l"><span style="color: #FB4934;">CREATE DATABASE</span><span style="color: #FABD2F;"> test_1</span><span style="color: #FB4934;"> WITH</span><span> TEMPLATE test_db;</span></span></code></pre>
+<p>Instead of re-executing SQL migrations, PostgreSQL copies <code>test_db</code>'s underlying data directory at the filesystem level. Cloning takes a few milliseconds, and every test gets a completely isolated copy with the full schema already in place, ready to mutate in parallel with other tests. (This approach is heavily inspired by <a rel="external" href="https://github.com/allaboutapps/integresql">IntegreSQL</a>'s README, which makes a great case for why truncating tables, transaction rollbacks, and per-test containers all break down at scale - and you can borrow the core idea even without running IntegreSQL itself.)</p>
+<p>The one catch with PostgreSQL templates is the connection constraint: <code>CREATE DATABASE ... WITH TEMPLATE</code> fails if <em>any</em> session is still connected to the template database. Instead of forcefully killing active sessions with <code>pg_terminate_backend</code>, the clean, explicit approach is to keep the template completely connection-free after migrating it, and have our test aspect swap in a fresh connection pool pointing at the cloned database for each test.</p>
+<h2 id="what-the-solution-looks-like">What the solution looks like</h2>
+<p>Before diving into any plumbing, here is that exact same <code>CustomerRepoSpec</code> fixed with a single <code>@@ isolatedDb()</code> aspect:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> CustomerRepoSpec</span><span style="color: #FB4934;"> extends</span><span style="color: #FABD2F;"> PostgresSpec</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> spec</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    suite(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">CustomerRepo</span><span style="color: #A89984;">&quot;</span><span>)(</span></span>
+<span class="giallo-l"><span>      test(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">creates and fetches a customer</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>          xa     </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span></span>
+<span class="giallo-l"><span>          id     </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerRepo</span><span>.create(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">igal@example.com</span><span style="color: #A89984;">&quot;</span><span>).transact(xa)</span></span>
+<span class="giallo-l"><span>          loaded </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerRepo</span><span>.find(id).transact(xa)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        }</span><span style="color: #FB4934;"> yield</span><span> assertTrue(loaded.map(_.email).contains(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">igal@example.com</span><span style="color: #A89984;">&quot;</span><span>))</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span>,</span></span>
+<span class="giallo-l"><span>      test(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">enforces unique emails</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>          xa  </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span></span>
+<span class="giallo-l"><span>          _   </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerRepo</span><span>.create(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">igal@example.com</span><span style="color: #A89984;">&quot;</span><span>).transact(xa)</span></span>
+<span class="giallo-l"><span>          err </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerRepo</span><span>.create(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">igal@example.com</span><span style="color: #A89984;">&quot;</span><span>).transact(xa).exit</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        }</span><span style="color: #FB4934;"> yield</span><span> assertTrue(err.isFailure)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span></span>
+<span class="giallo-l" style="background-color: #3C383660;"><span>    )</span><span style="color: #8EC07C;"> @@</span><span> isolatedDb()</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>Both tests run in parallel, both insert <code>"igal@example.com"</code>, and both pass every single time. Every spec in the JVM shares one Postgres container and one migrated <code>test_db</code> template, while <code>@@ isolatedDb()</code> quietly gives each test its own cloned database and connection pool - no <code>provideSome</code>, no <code>provideShared</code>, no layer juggling in your specs.</p>
+<p>Here's how it works.</p>
+<h2 id="path-1-a-single-postgres-testcontainer-a-pertest-aspect">Path 1: A single Postgres Testcontainer + a <code>PerTest</code> aspect</h2>
+<h3 id="step-1-the-isolateddb-aspect">Step 1: The <code>isolatedDb</code> aspect</h3>
+<p>This is where the <code>PerTest.AtLeastR</code> + <code>updateService</code> pattern from <a href="/posts/working-with-shared-dependencies-in-zio-test/#modifying-shared-dependencies-for-each-test">the previous post</a> pays off. Before each test runs, the aspect clones <code>test_db</code>, opens a scoped Doobie <code>HikariTransactor</code> for that clone, and replaces <code>Transactor[Task]</code> in the test's environment for the duration of that single test (try not to stare directly at the <code>PerTest</code> type signature):</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> doobie</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">Transactor</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> doobie</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">hikari</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">HikariTransactor</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">interop</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">catz</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">test</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> PostgresAspects</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> makeTransactor</span><span>(</span><span style="color: #83A598;">cfg</span><span>:</span><span style="color: #FABD2F;"> TestDbConfig</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ZIO</span><span>[</span><span style="color: #FABD2F;">Scope</span><span>, </span><span style="color: #FABD2F;">Throwable</span><span>, </span><span style="color: #FABD2F;">Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>      ec </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.executor.map(_.asExecutionContext)</span></span>
+<span class="giallo-l"><span>      xa </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> HikariTransactor</span></span>
+<span class="giallo-l"><span>              .newHikariTransactor[</span><span style="color: #FABD2F;">Task</span><span>](</span></span>
+<span class="giallo-l"><span>                driverClassName </span><span style="color: #8EC07C;">=</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">org.postgresql.Driver</span><span style="color: #A89984;">&quot;</span><span>,</span></span>
+<span class="giallo-l"><span>                url </span><span style="color: #8EC07C;">=</span><span> cfg.jdbcUrl,</span></span>
+<span class="giallo-l"><span>                user </span><span style="color: #8EC07C;">=</span><span> cfg.username,</span></span>
+<span class="giallo-l"><span>                pass </span><span style="color: #8EC07C;">=</span><span> cfg.password,</span></span>
+<span class="giallo-l"><span>                connectEC </span><span style="color: #8EC07C;">=</span><span> ec,</span></span>
+<span class="giallo-l"><span>                logHandler </span><span style="color: #8EC07C;">=</span><span style="color: #FABD2F;"> None</span></span>
+<span class="giallo-l"><span>              )</span></span>
+<span class="giallo-l"><span>              .toScopedZIO</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span style="color: #FB4934;"> yield</span><span> xa</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> isolatedDb</span><span>(</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    schema</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span></span>
+<span class="giallo-l"><span>  )</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> TestAspect</span><span>.</span><span style="color: #FABD2F;">PerTest</span><span>.</span><span style="color: #FABD2F;">AtLeastR</span><span>[</span><span style="color: #FABD2F;">PostgresTemplate</span><span style="color: #8EC07C;"> &amp;</span><span style="color: #FABD2F;"> Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    new</span><span style="color: #FABD2F;"> TestAspect</span><span>.</span><span style="color: #FABD2F;">PerTest</span><span>.</span><span style="color: #FABD2F;">AtLeastR</span><span>[</span><span style="color: #FABD2F;">PostgresTemplate</span><span style="color: #8EC07C;"> &amp;</span><span style="color: #FABD2F;"> Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">      override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> perTest</span><span>[</span><span style="color: #FABD2F;">R</span><span style="color: #8EC07C;"> &lt;:</span><span style="color: #FABD2F;"> PostgresTemplate</span><span style="color: #8EC07C;"> &amp;</span><span style="color: #FABD2F;"> Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>], </span><span style="color: #FABD2F;">E</span><span>](</span></span>
+<span class="giallo-l"><span style="color: #83A598;">        test</span><span>:</span><span style="color: #FABD2F;"> ZIO</span><span>[</span><span style="color: #FABD2F;">R</span><span>, </span><span style="color: #FABD2F;">TestFailure</span><span>[</span><span style="color: #FABD2F;">E</span><span>], </span><span style="color: #FABD2F;">TestSuccess</span><span>]</span></span>
+<span class="giallo-l"><span>      )(</span><span style="color: #FE8019;">implicit</span><span style="color: #83A598;"> trace</span><span>:</span><span style="color: #FABD2F;"> Trace</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ZIO</span><span>[</span><span style="color: #FABD2F;">R</span><span>, </span><span style="color: #FABD2F;">TestFailure</span><span>[</span><span style="color: #FABD2F;">E</span><span>], </span><span style="color: #FABD2F;">TestSuccess</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">        ZIO</span><span>.scoped </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">          for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>            tpl </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">PostgresTemplate</span><span>]</span></span>
+<span class="giallo-l"><span>            cfg </span><span style="color: #8EC07C;">&lt;-</span><span> tpl.cloneDb(schema).orDie</span></span>
+<span class="giallo-l"><span>            xa  </span><span style="color: #8EC07C;">&lt;-</span><span> makeTransactor(cfg).orDie</span></span>
+<span class="giallo-l"><span>            res </span><span style="color: #8EC07C;">&lt;-</span><span> test.updateService[</span><span style="color: #FABD2F;">Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]](_ </span><span style="color: #8EC07C;">=&gt;</span><span> xa)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">          }</span><span style="color: #FB4934;"> yield</span><span> res</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre><h3 id="step-2-start-postgres-once-and-migrate-test-db">Step 2: Start Postgres once and migrate <code>test_db</code></h3>
+<p>Now for the plumbing behind <code>PostgresTemplate</code>: a small <code>TestDbConfig</code> (whose fields also match IntegreSQL's JSON response in Path 2) and <code>PostgresTemplate.live</code>, which boots one container, migrates <code>test_db</code> once, and locks it with <code>ALLOW_CONNECTIONS false</code>:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> com</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">dimafeng</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">testcontainers</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">PostgreSQLContainer</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> doobie</span><span style="color: #A89984;">.</span><span>{</span><span style="color: #FABD2F;">Fragment</span><span>, </span><span style="color: #FABD2F;">Transactor</span><span>}</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> doobie</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">implicits</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> doobie</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">util</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">transactor</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">Strategy</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> org</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">flywaydb</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">core</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">Flyway</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> org</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">testcontainers</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">utility</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">DockerImageName</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">interop</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">catz</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">final</span><span style="color: #FB4934;"> case class</span><span style="color: #FABD2F;"> TestDbConfig</span><span>(</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  host</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  port</span><span>:</span><span style="color: #FABD2F;"> Int</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  database</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  username</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  password</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  schema</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span></span>
+<span class="giallo-l"><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> jdbcUrl</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> String</span><span style="color: #8EC07C;"> =</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    val</span><span style="color: #83A598;"> base</span><span style="color: #8EC07C;"> =</span><span style="color: #FB4934;"> s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">jdbc:postgresql://</span><span style="color: #A89984;">$</span><span>host</span><span style="color: #B8BB26;">:</span><span style="color: #A89984;">$</span><span>port</span><span style="color: #B8BB26;">/</span><span style="color: #A89984;">$</span><span>database</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"><span>    schema.fold(base)(s </span><span style="color: #8EC07C;">=&gt;</span><span style="color: #FB4934;"> s</span><span style="color: #A89984;">&quot;$</span><span>base</span><span style="color: #B8BB26;">?currentSchema=</span><span style="color: #A89984;">$</span><span>s</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">def</span><span style="color: #FABD2F;"> migrateFlyway</span><span>(</span><span style="color: #83A598;">locations</span><span>:</span><span style="color: #FABD2F;"> String</span><span style="color: #8EC07C;">*</span><span>)(</span><span style="color: #83A598;">cfg</span><span>:</span><span style="color: #FABD2F;"> TestDbConfig</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Unit</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">  ZIO</span><span>.attemptBlocking </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    Flyway</span></span>
+<span class="giallo-l"><span>      .configure()</span></span>
+<span class="giallo-l"><span>      .dataSource(cfg.jdbcUrl, cfg.username, cfg.password)</span></span>
+<span class="giallo-l"><span>      .locations(locations</span><span style="color: #8EC07C;">*</span><span>)</span></span>
+<span class="giallo-l"><span>      .load()</span></span>
+<span class="giallo-l"><span>      .migrate()</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span><span>.unit</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">final</span><span style="color: #FB4934;"> case class</span><span style="color: #FABD2F;"> PostgresTemplate</span><span>(</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  admin</span><span>:</span><span style="color: #FABD2F;"> TestDbConfig</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  adminXa</span><span>:</span><span style="color: #FABD2F;"> Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>],</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  templateDb</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  counter</span><span>:</span><span style="color: #FABD2F;"> Ref</span><span>[</span><span style="color: #FABD2F;">Long</span><span>]</span></span>
+<span class="giallo-l"><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> execAdmin</span><span>(</span><span style="color: #83A598;">sql</span><span>:</span><span style="color: #FABD2F;"> String</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Unit</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    Fragment</span><span>.const(sql).update.run.transact(adminXa).unit</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> cloneDb</span><span>(</span><span style="color: #83A598;">schema</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">TestDbConfig</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>      n     </span><span style="color: #8EC07C;">&lt;-</span><span> counter.updateAndGet(_ </span><span style="color: #8EC07C;">+</span><span style="color: #D3869B;"> 1</span><span>)</span></span>
+<span class="giallo-l"><span>      dbName </span><span style="color: #8EC07C;">=</span><span style="color: #FB4934;"> s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">test_</span><span style="color: #A89984;">$</span><span>n</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"><span>      _     </span><span style="color: #8EC07C;">&lt;-</span><span> execAdmin(</span><span style="color: #FB4934;">s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">CREATE DATABASE</span><span style="color: #A89984;"> $</span><span>dbName</span><span style="color: #B8BB26;"> WITH TEMPLATE</span><span style="color: #A89984;"> $</span><span>templateDb</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span style="color: #FB4934;"> yield</span><span> admin.copy(database </span><span style="color: #8EC07C;">=</span><span> dbName, schema </span><span style="color: #8EC07C;">=</span><span> schema)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> PostgresTemplate</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> live</span><span>(</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    migrate</span><span>:</span><span style="color: #FABD2F;"> TestDbConfig</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Unit</span><span>],</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    image</span><span>:</span><span style="color: #FABD2F;"> String</span><span style="color: #8EC07C;"> =</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">postgres:16</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"><span>  )</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ZLayer</span><span>[</span><span style="color: #FABD2F;">Any</span><span>, </span><span style="color: #FABD2F;">Throwable</span><span>, </span><span style="color: #FABD2F;">PostgresTemplate</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    ZLayer</span><span>.scoped </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>        container </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.acquireRelease(</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">          ZIO</span><span>.attemptBlocking </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">            val</span><span style="color: #83A598;"> pg</span><span style="color: #8EC07C;"> =</span><span style="color: #FB4934;"> new</span><span style="color: #FABD2F;"> PostgreSQLContainer</span><span>(</span><span style="color: #FABD2F;">Some</span><span>(</span><span style="color: #FABD2F;">DockerImageName</span><span>.parse(image)))</span></span>
+<span class="giallo-l"><span>            pg.container.withCommand(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">postgres</span><span style="color: #A89984;">&quot;</span><span>, </span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">-c</span><span style="color: #A89984;">&quot;</span><span>, </span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">max_connections=500</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>            pg.start()</span></span>
+<span class="giallo-l"><span>            pg</span></span>
+<span class="giallo-l"><span style="color: #A89984;">          }</span></span>
+<span class="giallo-l"><span>        )(pg </span><span style="color: #8EC07C;">=&gt;</span><span style="color: #FABD2F;"> ZIO</span><span>.attemptBlocking(pg.stop()).orDie)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>        admin </span><span style="color: #8EC07C;">=</span><span style="color: #FABD2F;"> TestDbConfig</span><span>(</span></span>
+<span class="giallo-l"><span>          host </span><span style="color: #8EC07C;">=</span><span> container.container.getHost,</span></span>
+<span class="giallo-l"><span>          port </span><span style="color: #8EC07C;">=</span><span> container.container.getMappedPort(</span><span style="color: #D3869B;">5432</span><span>),</span></span>
+<span class="giallo-l"><span>          database </span><span style="color: #8EC07C;">=</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">postgres</span><span style="color: #A89984;">&quot;</span><span>,</span></span>
+<span class="giallo-l"><span>          username </span><span style="color: #8EC07C;">=</span><span> container.username,</span></span>
+<span class="giallo-l"><span>          password </span><span style="color: #8EC07C;">=</span><span> container.password</span></span>
+<span class="giallo-l"><span>        )</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">        // CREATE DATABASE / ALTER DATABASE cannot run inside a transaction block,</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">        // so we use Strategy.void (autocommit) on the admin transactor.</span></span>
+<span class="giallo-l"><span>        adminXa </span><span style="color: #8EC07C;">=</span><span style="color: #FABD2F;"> Transactor</span><span>.strategy.set(</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">          Transactor</span><span>.fromDriverManager[</span><span style="color: #FABD2F;">Task</span><span>](</span></span>
+<span class="giallo-l"><span>            driver </span><span style="color: #8EC07C;">=</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">org.postgresql.Driver</span><span style="color: #A89984;">&quot;</span><span>,</span></span>
+<span class="giallo-l"><span>            url </span><span style="color: #8EC07C;">=</span><span> admin.jdbcUrl,</span></span>
+<span class="giallo-l"><span>            user </span><span style="color: #8EC07C;">=</span><span> admin.username,</span></span>
+<span class="giallo-l"><span>            password </span><span style="color: #8EC07C;">=</span><span> admin.password,</span></span>
+<span class="giallo-l"><span>            logHandler </span><span style="color: #8EC07C;">=</span><span style="color: #FABD2F;"> None</span></span>
+<span class="giallo-l"><span>          ),</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">          Strategy</span><span>.void</span></span>
+<span class="giallo-l"><span>        )</span></span>
+<span class="giallo-l"><span>        counter </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> Ref</span><span>.make(</span><span style="color: #D3869B;">0L</span><span>)</span></span>
+<span class="giallo-l"><span>        tpl      </span><span style="color: #8EC07C;">=</span><span style="color: #FABD2F;"> PostgresTemplate</span><span>(admin, adminXa, templateDb </span><span style="color: #8EC07C;">=</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">test_db</span><span style="color: #A89984;">&quot;</span><span>, counter)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>        _ </span><span style="color: #8EC07C;">&lt;-</span><span> tpl.execAdmin(</span><span style="color: #FB4934;">s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">CREATE DATABASE</span><span style="color: #A89984;"> ${</span><span>tpl.templateDb</span><span style="color: #A89984;">}</span><span style="color: #B8BB26;"> TEMPLATE template0</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>        _ </span><span style="color: #8EC07C;">&lt;-</span><span> migrate(admin.copy(database </span><span style="color: #8EC07C;">=</span><span> tpl.templateDb))</span></span>
+<span class="giallo-l"><span>        _ </span><span style="color: #8EC07C;">&lt;-</span><span> tpl.execAdmin(</span><span style="color: #FB4934;">s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">ALTER DATABASE</span><span style="color: #A89984;"> ${</span><span>tpl.templateDb</span><span style="color: #A89984;">}</span><span style="color: #B8BB26;"> WITH ALLOW_CONNECTIONS false</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span style="color: #FB4934;"> yield</span><span> tpl</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>A few small details worth noting:</p>
+<ul>
+<li>Keeping migrations as a plain <code>TestDbConfig =&gt; Task[Unit]</code> function decouples the template machinery from Flyway - if you use Liquibase, raw SQL scripts, or seed fixtures after migrating, just pass a different function.</li>
+<li><code>max_connections=500</code> avoids exhausting Postgres's default of 100 when parallel tests open pools simultaneously.</li>
+<li>Because the entire Testcontainer is thrown away when the test run finishes, there's no need to <code>DROP DATABASE</code> after each test.</li>
+</ul>
+<h3 id="step-3-share-the-container-across-all-suites-with-bootstrap">Step 3: Share the container across all suites with <code>bootstrap</code></h3>
+<p>To avoid booting a new Postgres container in every test file, override <code>bootstrap</code> on a base <code>ZIOSpec</code>. Because <code>updateService</code> needs a <code>Transactor[Task]</code> slot to exist in the environment, we provide a lazy placeholder that never opens a connection until <code>isolatedDb</code> replaces it:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> doobie</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">Transactor</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">interop</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">catz</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">test</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> SharedPostgres</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">  // Placeholder slot replaced per test by `isolatedDb` (opens zero connections)</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> val</span><span style="color: #83A598;"> placeholderTransactor</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ULayer</span><span>[</span><span style="color: #FABD2F;">Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    ZLayer</span><span>.succeed(</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">      Transactor</span><span>.fromDriverManager[</span><span style="color: #FABD2F;">Task</span><span>](</span></span>
+<span class="giallo-l"><span>        driver </span><span style="color: #8EC07C;">=</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">org.postgresql.Driver</span><span style="color: #A89984;">&quot;</span><span>,</span></span>
+<span class="giallo-l"><span>        url </span><span style="color: #8EC07C;">=</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">jdbc:postgresql://localhost:5432/unused</span><span style="color: #A89984;">&quot;</span><span>,</span></span>
+<span class="giallo-l"><span>        logHandler </span><span style="color: #8EC07C;">=</span><span style="color: #FABD2F;"> None</span></span>
+<span class="giallo-l"><span>      )</span></span>
+<span class="giallo-l"><span>    )</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">  // Important: keep this as a single `val` on an object.</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">  // ZIO Test shares `bootstrap` layers across specs by reference equality -</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">  // constructing a fresh layer inside the base class will boot a container per spec.</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  val</span><span style="color: #83A598;"> bootstrap</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ZLayer</span><span>[</span><span style="color: #FABD2F;">Any</span><span>, </span><span style="color: #FABD2F;">Throwable</span><span>, </span><span style="color: #FABD2F;">TestEnvironment</span><span style="color: #8EC07C;"> &amp;</span><span style="color: #FABD2F;"> PostgresTemplate</span><span style="color: #8EC07C;"> &amp;</span><span style="color: #FABD2F;"> Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    testEnvironment </span><span style="color: #8EC07C;">++</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">      PostgresTemplate</span><span>.live(migrateFlyway(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">classpath:db/migration</span><span style="color: #A89984;">&quot;</span><span>))</span><span style="color: #8EC07C;"> ++</span></span>
+<span class="giallo-l"><span>      placeholderTransactor</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">abstract</span><span style="color: #FB4934;"> class</span><span style="color: #FABD2F;"> PostgresSpec</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    extends</span><span style="color: #FABD2F;"> ZIOSpec</span><span>[</span><span style="color: #FABD2F;">TestEnvironment</span><span style="color: #8EC07C;"> &amp;</span><span style="color: #FABD2F;"> PostgresTemplate</span><span style="color: #8EC07C;"> &amp;</span><span style="color: #FABD2F;"> Transactor</span><span>[</span><span style="color: #FABD2F;">Task</span><span>]]</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> val</span><span style="color: #83A598;"> bootstrap</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> SharedPostgres</span><span>.bootstrap</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p><em>(If you don't even want to write <code>@@ isolatedDb()</code> on each suite, add <code>override def aspects = Chunk(PostgresAspects.isolatedDb())</code> right inside <code>PostgresSpec</code>.)</em></p>
+<h2 id="path-2-swapping-the-backend-for-integresql">Path 2: Swapping the backend for IntegreSQL</h2>
+<p>A single Testcontainer gets you pretty far. Once your suite grows to dozens of specs running across parallel JVMs (for example, in CI or with Bazel/Pants), you start hitting the next set of bottlenecks:</p>
+<ol>
+<li><strong>Every test JVM still boots its own Postgres container and runs migrations once.</strong></li>
+<li><strong>PostgreSQL serializes <code>CREATE DATABASE ... WITH TEMPLATE</code> on the same template</strong>, so 16 parallel tests cloning at the exact same millisecond queue up behind one another.</li>
+<li><strong>You rebuild the same template even when your migration SQL files haven't changed.</strong></li>
+</ol>
+<p>This is what <a rel="external" href="https://github.com/allaboutapps/integresql">IntegreSQL</a> was built for. You run Postgres alongside the lightweight IntegreSQL HTTP service (in Docker Compose locally or as a CI sidecar), and IntegreSQL manages the whole lifecycle:</p>
+<ul>
+<li>You hash your migration files and <code>POST /api/v1/templates</code> with <code>{"hash": "..."}</code>.</li>
+<li>If this hash hasn't been seen yet, IntegreSQL creates a template database and returns <code>200 OK</code> with its connection details. You run your <code>migrate</code> function against it and <code>PUT /api/v1/templates/{hash}</code> to finalize it.</li>
+<li>If another test process is already initializing (or has already finalized) that hash, IntegreSQL returns <code>423 Locked</code> - you skip migrations completely.</li>
+<li>Whenever a test needs a database, you <code>GET /api/v1/templates/{hash}/tests</code> and IntegreSQL hands you an isolated database <strong>already cloned from a pre-warmed pool</strong> (replenishing the pool in the background).</li>
+<li>When the test finishes, you <code>DELETE /api/v1/templates/{hash}/{id}</code> to return it to the pool.</li>
+</ul>
+<h3 id="a-minimal-integresql-client-in-zio-2">A minimal IntegreSQL client in ZIO 2</h3>
+<p>Because IntegreSQL's API is just five plain JSON endpoints, a tiny <code>zio-http</code> + <code>zio-json</code> client is all you need - and its <code>config</code> JSON decodes straight into our existing <code>TestDbConfig</code>:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">http</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">json</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">*</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">stream</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">ZStream</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> java</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">nio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">charset</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">StandardCharsets</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> java</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">nio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">file</span><span style="color: #A89984;">.</span><span>{</span><span style="color: #FABD2F;">Files</span><span>, </span><span style="color: #FABD2F;">Path</span><span>}</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> java</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">security</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">MessageDigest</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">final</span><span style="color: #FB4934;"> case class</span><span style="color: #FABD2F;"> InitTemplateRequest</span><span>(</span><span style="color: #83A598;">hash</span><span>:</span><span style="color: #FABD2F;"> String</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">final</span><span style="color: #FB4934;"> case class</span><span style="color: #FABD2F;"> TemplateDatabase</span><span>(</span><span style="color: #83A598;">templateHash</span><span>:</span><span style="color: #FABD2F;"> String</span><span>, </span><span style="color: #83A598;">config</span><span>:</span><span style="color: #FABD2F;"> TestDbConfig</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">final</span><span style="color: #FB4934;"> case class</span><span style="color: #FABD2F;"> TemplateResponse</span><span>(</span><span style="color: #83A598;">database</span><span>:</span><span style="color: #FABD2F;"> TemplateDatabase</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">final</span><span style="color: #FB4934;"> case class</span><span style="color: #FABD2F;"> TestDbResponse</span><span>(</span><span style="color: #83A598;">id</span><span>:</span><span style="color: #FABD2F;"> Int</span><span>, </span><span style="color: #83A598;">database</span><span>:</span><span style="color: #FABD2F;"> TemplateDatabase</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> IntegreCodecs</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  given</span><span style="color: #FABD2F;"> JsonEncoder</span><span>[</span><span style="color: #FABD2F;">InitTemplateRequest</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> DeriveJsonEncoder</span><span>.gen</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  given</span><span style="color: #FABD2F;"> JsonDecoder</span><span>[</span><span style="color: #FABD2F;">TestDbConfig</span><span>]</span><span style="color: #8EC07C;">        =</span><span style="color: #FABD2F;"> DeriveJsonDecoder</span><span>.gen</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  given</span><span style="color: #FABD2F;"> JsonDecoder</span><span>[</span><span style="color: #FABD2F;">TemplateDatabase</span><span>]</span><span style="color: #8EC07C;">    =</span><span style="color: #FABD2F;"> DeriveJsonDecoder</span><span>.gen</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  given</span><span style="color: #FABD2F;"> JsonDecoder</span><span>[</span><span style="color: #FABD2F;">TemplateResponse</span><span>]</span><span style="color: #8EC07C;">    =</span><span style="color: #FABD2F;"> DeriveJsonDecoder</span><span>.gen</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  given</span><span style="color: #FABD2F;"> JsonDecoder</span><span>[</span><span style="color: #FABD2F;">TestDbResponse</span><span>]</span><span style="color: #8EC07C;">      =</span><span style="color: #FABD2F;"> DeriveJsonDecoder</span><span>.gen</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> IntegreCodecs</span><span style="color: #A89984;">.</span><span style="color: #FB4934;">given</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">final</span><span style="color: #FB4934;"> class</span><span style="color: #FABD2F;"> IntegreSQLClient</span><span>(</span><span style="color: #83A598;">baseUrl</span><span>:</span><span style="color: #FABD2F;"> URL</span><span>, </span><span style="color: #83A598;">client</span><span>:</span><span style="color: #FABD2F;"> Client</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> request</span><span>(</span><span style="color: #83A598;">req</span><span>:</span><span style="color: #FABD2F;"> Request</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Response</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    ZIO</span><span>.scoped(client.batched(req))</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> decodeJson</span><span>[</span><span style="color: #FABD2F;">A</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> JsonDecoder</span><span>](</span><span style="color: #83A598;">resp</span><span>:</span><span style="color: #FABD2F;"> Response</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">A</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    resp.body.asString.flatMap </span><span style="color: #A89984;">{</span><span> body </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">      ZIO</span><span>.fromEither(body.fromJson[</span><span style="color: #FABD2F;">A</span><span>]).mapError(msg </span><span style="color: #8EC07C;">=&gt;</span><span style="color: #FB4934;"> new</span><span style="color: #FABD2F;"> RuntimeException</span><span>(</span><span style="color: #FB4934;">s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">JSON decode failed:</span><span style="color: #A89984;"> $</span><span>msg</span><span style="color: #B8BB26;"> (</span><span style="color: #A89984;">$</span><span>body</span><span style="color: #B8BB26;">)</span><span style="color: #A89984;">&quot;</span><span>))</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> initializeTemplate</span><span>(</span><span style="color: #83A598;">hash</span><span>:</span><span style="color: #FABD2F;"> String</span><span>)(</span><span style="color: #83A598;">migrate</span><span>:</span><span style="color: #FABD2F;"> TestDbConfig</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Unit</span><span>])</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Unit</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    val</span><span style="color: #83A598;"> req</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Request</span></span>
+<span class="giallo-l"><span>      .post(baseUrl </span><span style="color: #8EC07C;">/</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">api</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">v1</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">templates</span><span style="color: #A89984;">&quot;</span><span>, </span><span style="color: #FABD2F;">Body</span><span>.fromString(</span><span style="color: #FABD2F;">InitTemplateRequest</span><span>(hash).toJson))</span></span>
+<span class="giallo-l"><span>      .addHeader(</span><span style="color: #FABD2F;">Header</span><span>.</span><span style="color: #FABD2F;">ContentType</span><span>(</span><span style="color: #FABD2F;">MediaType</span><span>.application.json))</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    request(req).flatMap </span><span style="color: #A89984;">{</span><span> resp </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span>      resp.status </span><span style="color: #FB4934;">match</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        case</span><span style="color: #FABD2F;"> Status</span><span>.</span><span style="color: #FABD2F;">Ok</span><span style="color: #8EC07C;"> =&gt;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">          for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>            parsed </span><span style="color: #8EC07C;">&lt;-</span><span> decodeJson[</span><span style="color: #FABD2F;">TemplateResponse</span><span>](resp)</span></span>
+<span class="giallo-l"><span>            _      </span><span style="color: #8EC07C;">&lt;-</span><span> migrate(parsed.database.config).onError(_ </span><span style="color: #8EC07C;">=&gt;</span><span> discardTemplate(hash).ignore)</span></span>
+<span class="giallo-l"><span>            _      </span><span style="color: #8EC07C;">&lt;-</span><span> finalizeTemplate(hash)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">          }</span><span style="color: #FB4934;"> yield</span><span> ()</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        case</span><span style="color: #FABD2F;"> Status</span><span>.</span><span style="color: #FABD2F;">Locked</span><span style="color: #8EC07C;"> =&gt;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">          ZIO</span><span>.unit </span><span style="color: #928374;font-style: italic;">// already initialized (or initializing) in another process</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        case</span><span> other </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span>          resp.body.asString.flatMap(body </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">            ZIO</span><span>.fail(</span><span style="color: #FB4934;">new</span><span style="color: #FABD2F;"> RuntimeException</span><span>(</span><span style="color: #FB4934;">s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">IntegreSQL initializeTemplate failed (</span><span style="color: #A89984;">$</span><span>other</span><span style="color: #B8BB26;">):</span><span style="color: #A89984;"> $</span><span>body</span><span style="color: #A89984;">&quot;</span><span>))</span></span>
+<span class="giallo-l"><span>          )</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> finalizeTemplate</span><span>(</span><span style="color: #83A598;">hash</span><span>:</span><span style="color: #FABD2F;"> String</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Unit</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    request(</span><span style="color: #FABD2F;">Request</span><span>.put(baseUrl </span><span style="color: #8EC07C;">/</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">api</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">v1</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">templates</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span> hash, </span><span style="color: #FABD2F;">Body</span><span>.empty)).unit</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> discardTemplate</span><span>(</span><span style="color: #83A598;">hash</span><span>:</span><span style="color: #FABD2F;"> String</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Unit</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    request(</span><span style="color: #FABD2F;">Request</span><span>.delete(baseUrl </span><span style="color: #8EC07C;">/</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">api</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">v1</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">templates</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span> hash)).unit</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> getTestDatabase</span><span>(</span><span style="color: #83A598;">hash</span><span>:</span><span style="color: #FABD2F;"> String</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">TestDbResponse</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    request(</span><span style="color: #FABD2F;">Request</span><span>.get(baseUrl </span><span style="color: #8EC07C;">/</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">api</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">v1</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">templates</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span> hash </span><span style="color: #8EC07C;">/</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">tests</span><span style="color: #A89984;">&quot;</span><span>)).flatMap </span><span style="color: #A89984;">{</span><span> resp </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      if</span><span> (resp.status </span><span style="color: #8EC07C;">==</span><span style="color: #FABD2F;"> Status</span><span>.</span><span style="color: #FABD2F;">Ok</span><span>) decodeJson[</span><span style="color: #FABD2F;">TestDbResponse</span><span>](resp)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      else</span></span>
+<span class="giallo-l"><span>        resp.body.asString.flatMap(body </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">          ZIO</span><span>.fail(</span><span style="color: #FB4934;">new</span><span style="color: #FABD2F;"> RuntimeException</span><span>(</span><span style="color: #FB4934;">s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">IntegreSQL getTestDatabase failed (</span><span style="color: #A89984;">${</span><span>resp.status</span><span style="color: #A89984;">}</span><span style="color: #B8BB26;">):</span><span style="color: #A89984;"> $</span><span>body</span><span style="color: #A89984;">&quot;</span><span>))</span></span>
+<span class="giallo-l"><span>        )</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> returnTestDatabase</span><span>(</span><span style="color: #83A598;">hash</span><span>:</span><span style="color: #FABD2F;"> String</span><span>, </span><span style="color: #83A598;">id</span><span>:</span><span style="color: #FABD2F;"> Int</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Unit</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    request(</span><span style="color: #FABD2F;">Request</span><span>.delete(baseUrl </span><span style="color: #8EC07C;">/</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">api</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">v1</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">templates</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> /</span><span> hash </span><span style="color: #8EC07C;">/</span><span> id.toString)).unit</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre><h3 id="plugging-it-into-the-exact-same-aspect">Plugging it into the exact same aspect</h3>
+<p><code>IntegreTemplate</code> exposes a scoped <code>checkoutDb</code> method with the exact same shape as <code>PostgresTemplate.cloneDb</code>:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FE8019;">final</span><span style="color: #FB4934;"> case class</span><span style="color: #FABD2F;"> IntegreTemplate</span><span>(</span><span style="color: #83A598;">hash</span><span>:</span><span style="color: #FABD2F;"> String</span><span>, </span><span style="color: #83A598;">client</span><span>:</span><span style="color: #FABD2F;"> IntegreSQLClient</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> checkoutDb</span><span>(</span><span style="color: #83A598;">schema</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ZIO</span><span>[</span><span style="color: #FABD2F;">Scope</span><span>, </span><span style="color: #FABD2F;">Throwable</span><span>, </span><span style="color: #FABD2F;">TestDbConfig</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    ZIO</span></span>
+<span class="giallo-l"><span>      .acquireRelease(client.getTestDatabase(hash))(res </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span>        client.returnTestDatabase(hash, res.id).ignore</span></span>
+<span class="giallo-l"><span>      )</span></span>
+<span class="giallo-l"><span>      .map(_.database.config.copy(schema </span><span style="color: #8EC07C;">=</span><span> schema))</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> IntegreTemplate</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> hashDirectory</span><span>(</span><span style="color: #83A598;">dir</span><span>:</span><span style="color: #FABD2F;"> Path</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>      md </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.attempt(</span><span style="color: #FABD2F;">MessageDigest</span><span>.getInstance(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">MD5</span><span style="color: #A89984;">&quot;</span><span>))</span></span>
+<span class="giallo-l"><span>      _  </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZStream</span></span>
+<span class="giallo-l"><span>              .fromJavaStreamScoped(</span><span style="color: #FABD2F;">ZIO</span><span>.fromAutoCloseable(</span><span style="color: #FABD2F;">ZIO</span><span>.attemptBlocking(</span><span style="color: #FABD2F;">Files</span><span>.walk(dir))))</span></span>
+<span class="giallo-l"><span>              .filterZIO(p </span><span style="color: #8EC07C;">=&gt;</span><span style="color: #FABD2F;"> ZIO</span><span>.attemptBlocking(</span><span style="color: #FABD2F;">Files</span><span>.isRegularFile(p)))</span></span>
+<span class="giallo-l"><span>              .runCollect</span></span>
+<span class="giallo-l"><span>              .flatMap </span><span style="color: #A89984;">{</span><span> paths </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">                ZIO</span><span>.foreachDiscard(paths.sorted)</span><span style="color: #A89984;"> {</span><span> p </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">                  for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>                    _ </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.succeed(md.update(dir.relativize(p).toString.getBytes(</span><span style="color: #FABD2F;">StandardCharsets</span><span>.</span><span style="color: #FABD2F;">UTF_8</span><span>)))</span></span>
+<span class="giallo-l"><span>                    _ </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZStream</span><span>.fromPath(p).runForeachChunk(chunk </span><span style="color: #8EC07C;">=&gt;</span><span style="color: #FABD2F;"> ZIO</span><span>.succeed(md.update(chunk.toArray)))</span></span>
+<span class="giallo-l"><span style="color: #A89984;">                  }</span><span style="color: #FB4934;"> yield</span><span> ()</span></span>
+<span class="giallo-l"><span style="color: #A89984;">                }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">              }</span></span>
+<span class="giallo-l"><span>      hex </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.succeed(md.digest().map(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">%02x</span><span style="color: #A89984;">&quot;</span><span>.format(_)).mkString)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span style="color: #FB4934;"> yield</span><span> hex</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> live</span><span>(</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    baseUrl</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    migrationDir</span><span>:</span><span style="color: #FABD2F;"> Path</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    migrate</span><span>:</span><span style="color: #FABD2F;"> TestDbConfig</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #FABD2F;"> Task</span><span>[</span><span style="color: #FABD2F;">Unit</span><span>]</span></span>
+<span class="giallo-l"><span>  )</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ZLayer</span><span>[</span><span style="color: #FABD2F;">Client</span><span>, </span><span style="color: #FABD2F;">Throwable</span><span>, </span><span style="color: #FABD2F;">IntegreTemplate</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    ZLayer</span><span>.fromZIO </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>        url   </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.fromEither(</span><span style="color: #FABD2F;">URL</span><span>.decode(baseUrl))</span></span>
+<span class="giallo-l"><span>        http  </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">Client</span><span>]</span></span>
+<span class="giallo-l"><span>        client </span><span style="color: #8EC07C;">=</span><span style="color: #FB4934;"> new</span><span style="color: #FABD2F;"> IntegreSQLClient</span><span>(url, http)</span></span>
+<span class="giallo-l"><span>        hash  </span><span style="color: #8EC07C;">&lt;-</span><span> hashDirectory(migrationDir)</span></span>
+<span class="giallo-l"><span>        _     </span><span style="color: #8EC07C;">&lt;-</span><span> client.initializeTemplate(hash)(migrate)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span style="color: #FB4934;"> yield</span><span style="color: #FABD2F;"> IntegreTemplate</span><span>(hash, client)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>Now <code>isolatedDb</code> swaps <code>PostgresTemplate</code> for <code>IntegreTemplate</code> (calling <code>tpl.checkoutDb(schema)</code> instead of <code>tpl.cloneDb(schema)</code>), and <code>SharedPostgres.bootstrap</code> swaps <code>PostgresTemplate.live(...)</code> for <code>IntegreTemplate.live(...)</code>, leaving the test specs themselves untouched.</p>
+<p>Locally, the template stays warm in IntegreSQL across test runs until you actually edit a migration file. Re-running a spec from your IDE skips Docker startup <em>and</em> Flyway completely - your test connects to a fresh, pre-cloned Postgres database in a couple of milliseconds.</p>
+<h2 id="summary">Summary</h2>
+<p>If you just want <code>sbt test</code> to work out of the box on any machine with Docker and zero extra services to start, the Testcontainers template setup with <code>bootstrap</code> and <code>@@ isolatedDb()</code> is already a huge improvement over running migrations per test. Once you have many integration specs, parallel test workers in CI, or developers re-running individual specs from IntelliJ all day, IntegreSQL removes both container startup and <code>CREATE DATABASE</code> contention.</p>
+<p>If you made it all the way down here, the complete runnable project - including <code>docker-compose.yml</code> for IntegreSQL and working examples for Doobie, <code>zio-jdbc</code>, and Skunk - is on GitHub at <a rel="external" href="https://github.com/hmemcpy/zio-test-postgres">hmemcpy/zio-test-postgres</a>.</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;dont-lie-to-your-compiler&#x2F;" rel="next" title="Don&#x27;t lie to your compiler">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Don&#x27;t lie to your compiler</span>
+      </a>
+    </div>
+  
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

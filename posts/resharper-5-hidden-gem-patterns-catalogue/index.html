@@ -1,0 +1,202 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReSharper 5.0 Hidden Gem - Patterns Catalogue | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;resharper-5-hidden-gem-patterns-catalogue&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ReSharper 5.0 Hidden Gem - Patterns Catalogue">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;resharper-5-hidden-gem-patterns-catalogue&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">ReSharper 5.0 Hidden Gem - Patterns Catalogue</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2010-02-25T21:06:26Z">2010-02-25</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          2 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;resharper-5-hidden-gem-patterns-catalogue&#x2F;index.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p><strong>[November 16, 2010]</strong> While the information below is still very much relevant, please download the latest version of <a rel="external" href="http://www.jetbrains.com/resharper/">ReSharper</a> from JetBrains website.</p>
+<p>Have I mentioned that I love ReSharper? While patiently waiting for the 5.0 release to RTM, the team at JetBrains have shipped the <a rel="external" href="https://web.archive.org/web/20081006141325/http://www.jetbrains.com/resharper/beta/beta.html">Beta 2 release</a> (build 1618). This is a very stable, very good improvement over the previous <a rel="external" href="https://web.archive.org/web/20100211112236/http://confluence.jetbrains.net:80/display/ReSharper/ReSharper+5.0+Nightly+Builds">nightly builds</a>.</p>
+<span id="continue-reading"></span>
+<p>One of the things that improved the most with this release is the SSR - Structural Search and Replace. It's a new feature, allowing you to specify code patterns to be added as hints, errors or warnings to the ReSharper code analysis, as well as specifying a replacement pattern.</p>
+<p>Here is an <a rel="external" href="http://blogs.jetbrains.com/dotnet/2010/02/resharper-5-beta-2-released/">example</a> of this feature, taken from the <a rel="external" href="http://blogs.jetbrains.com/dotnet/">JetBrains .NET Tools blog</a>:</p>
+<p>Adding the following pattern:</p>
+<p><img src="http://i2.wp.com/blogs.jetbrains.com/dotnet/wp-content/uploads/2010/02/search_replace_pattern.png" alt="" /></p>
+<p>Will add a new quick-fix action:</p>
+<p><img src="http://i2.wp.com/blogs.jetbrains.com/dotnet/wp-content/uploads/2010/02/ssr_quick-fix.png" alt="" /></p>
+<p>The patterns can also be imported/exported as XML files, allowing easy sharing between co-workers.</p>
+<p>In order to create a new pattern, select <strong>Patterns Catalogue</strong> from the <strong>Tools</strong> submenu of <strong>ReSharper</strong> menu.</p>
+<p>Press <strong>Add Pattern</strong>.</p>
+<p><img src="http://i1.wp.com/hmemcpy.com/wp-content/uploads/2010/09/image_9.png" alt="" /></p>
+<p>We can add either a search only pattern, or a search and replace pattern. Let's add a pattern to turn NUnit Asserts into fluent NUnut Assert syntax:</p>
+<ul>
+<li>Add <code>Assert.AreEqual($expected$, $actual$)</code> in the <strong>Search Patten</strong> window.</li>
+<li>Press <strong>Add Placeholder</strong>, select argument, and type <code>expected</code> in the name. Do the same for <code>actual</code>.</li>
+<li>In <strong>Replace Pattern</strong>, type <code>Assert.That($actual$, Is.EqualTo($expected$))</code>.</li>
+<li>Choose Pattern severity, I selected <strong>Show as suggestion</strong>.</li>
+<li>Fill in the description texts.</li>
+</ul>
+<p>The final result should look like this:
+
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;resharper-5-hidden-gem-patterns-catalogue&#x2F;image_7.png" alt="" loading="lazy" decoding="async">
+    
+</figure>
+
+</p>
+<p>Press Save and close the Pattern Catalogue dialog.</p>
+<p>You will now be able to turn this:
+
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;resharper-5-hidden-gem-patterns-catalogue&#x2F;image_13.png" alt="" loading="lazy" decoding="async">
+    
+</figure>
+
+</p>
+<p>into this:
+
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;resharper-5-hidden-gem-patterns-catalogue&#x2F;image_16.png" alt="" loading="lazy" decoding="async">
+    
+</figure>
+
+</p>
+<p>Happy coding!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;visiting-islay-part-2&#x2F;" rel="next" title="Visiting Islay, Part 2">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Visiting Islay, Part 2</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;turning-poor-man-performance-profiling-into-awesome-using-excel-pivot-tables&#x2F;" rel="prev" title="Turning poor man&#x27;s performance profiling into awesome using Excel and Pivot Tables">
+        <span class="nav-title">Turning poor man&#x27;s performance profiling into awesome using Excel and Pivot Tables</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

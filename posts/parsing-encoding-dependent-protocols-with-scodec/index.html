@@ -1,0 +1,266 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parsing character encoding-dependent protocols with scodec in Scala | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;parsing-encoding-dependent-protocols-with-scodec&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Parsing character encoding-dependent protocols with scodec in Scala">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;parsing-encoding-dependent-protocols-with-scodec&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Parsing character encoding-dependent protocols with scodec in Scala</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2021-11-19T13:29:31Z">2021-11-19</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          3 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;parsing-encoding-dependent-protocols-with-scodec&#x2F;index.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>At <a rel="external" href="https://unit.co">work</a>, we have to handle and process many types of (sometimes archaic) financial protocols. One such protocol, Image Cash Letter (ICL, also known as ANSI DSTU X9.37 or X9.100-180), describes how cheques (or checks, for the US folks) are transmitted electronically between financial institutions.</p>
+<p>X9.37 is one such archaic binary protocol still in use today. The specification allows this file to be encoded either in the 8-bit IBM <a rel="external" href="https://en.wikipedia.org/wiki/EBCDIC">EBCDIC</a> encoding or ASCII, and it contains both plain-text characters as well as TIFF image data. In Scala, one of the best ways to parse such protocols is to use a wonderful library called <a rel="external" href="https://github.com/scodec/scodec">scodec</a>, a combinator library for creating codecs for binary data. I recommend reading about the library and getting familiar with the syntax before reading further.</p>
+<span id="continue-reading"></span><h3 id="the-problem">The problem</h3>
+<p>Since both encodings are 8-bit, there's no way to distinguish between the files by size or contents. Fortunately, the specification explains how to detect the encoding:</p>
+<blockquote>
+    <p>The coding scheme may be verified by inspecting the first two characters of
+the X9.37 file that have the value '01' (File Header Record Type 01, Field 1).</p>
+<p>The value '01' is defined in EBCDIC with the hexadecimal value 'F0F1'
+and in ASCII with the hexadecimal value '3031'.</p>
+
+    
+</blockquote>
+<p>And indeed, inspecting such files in a hex editor reveals this difference:</p>
+<table><thead><tr><th>EBCDIC</th><th>ASCII</th></tr></thead><tbody>
+<tr><td>
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;parsing-encoding-dependent-protocols-with-scodec&#x2F;x9-ebcdic.png" alt="This is an example image" loading="lazy" decoding="async">
+    
+</figure>
+
+</td><td>
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;parsing-encoding-dependent-protocols-with-scodec&#x2F;x9-ascii.png" alt="This is an example image" loading="lazy" decoding="async">
+    
+</figure>
+
+</td></tr>
+</tbody></table>
+<p>Both values are located after the first 32-bit integer value specifying the File Header Record length (always 0x50).</p>
+<h3 id="the-solution">The solution</h3>
+<p>Armed with this knowledge, we can create a <code>Codec</code> to detect this encoding and expose it as a <code>java.nio.charset.Charset</code>. Fortunately, many scodec <code>string</code> combinators take <code>Charset</code> as an implicit parameter, allowing us to specify the encoding with which we wish to read the strings! The inspiration for this idea came from a <a rel="external" href="https://github.com/scodec/scodec/blob/97e18b3f298397e670b7a99778eafdec76ea005e/unitTests/jvm/src/test/scala/scodec/examples/PcapExample.scala#L48">similar solution</a> of detecting byte ordering (endianness) in libpcap files.</p>
+<p>We create the codec for <code>Charset</code> that tries to decode the two bytes and match them against a known pattern:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> java</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">nio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">charset</span><span style="color: #A89984;">.</span><span>{</span><span style="color: #FABD2F;">Charset</span><span>, </span><span style="color: #FABD2F;">StandardCharsets</span><span>}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">implicit</span><span style="color: #FB4934;"> val</span><span style="color: #83A598;"> charsetCodec</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Codec</span><span>[</span><span style="color: #FABD2F;">Charset</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FB4934;"> new</span><span style="color: #FABD2F;"> Codec</span><span>[</span><span style="color: #FABD2F;">Charset</span><span>]</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> val</span><span style="color: #83A598;"> EbcdicEncoding</span><span style="color: #8EC07C;"> =</span><span style="color: #D3869B;"> 0xF0F1</span><span>.toShort </span><span style="color: #928374;font-style: italic;">// &quot;01&quot; in EBCDIC (IBM037)</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> val</span><span style="color: #83A598;"> AsciiEncoding</span><span style="color: #8EC07C;"> =</span><span style="color: #D3869B;"> 0x3031</span><span>.toShort </span><span style="color: #928374;font-style: italic;">// &quot;01&quot; in ASCII (US_ASCII)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> sizeBound</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> SizeBound</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> SizeBound</span><span>.exact(</span><span style="color: #D3869B;">16</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> encode</span><span>(</span><span style="color: #83A598;">charset</span><span>:</span><span style="color: #FABD2F;"> Charset</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Attempt</span><span>[</span><span style="color: #FABD2F;">BitVector</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    string(charset).encode(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">01</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> decode</span><span>(</span><span style="color: #83A598;">bits</span><span>:</span><span style="color: #FABD2F;"> BitVector</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Attempt</span><span>[</span><span style="color: #FABD2F;">DecodeResult</span><span>[</span><span style="color: #FABD2F;">Charset</span><span>]]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    (ignore(</span><span style="color: #D3869B;">32</span><span>)</span><span style="color: #8EC07C;"> ~&gt;</span><span> short16).decode(bits).flatMap </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      case</span><span style="color: #FABD2F;"> DecodeResult</span><span>(</span><span style="color: #FABD2F;">EbcdicEncoding</span><span>, _)</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #FABD2F;"> Attempt</span><span>.successful(</span><span style="color: #FABD2F;">DecodeResult</span><span>(</span><span style="color: #FABD2F;">Charset</span><span>.forName(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">IBM037</span><span style="color: #A89984;">&quot;</span><span>), bits))</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      case</span><span style="color: #FABD2F;"> DecodeResult</span><span>(</span><span style="color: #FABD2F;">AsciiEncoding</span><span>, _)</span><span style="color: #8EC07C;">  =&gt;</span><span style="color: #FABD2F;"> Attempt</span><span>.successful(</span><span style="color: #FABD2F;">DecodeResult</span><span>(</span><span style="color: #FABD2F;">StandardCharsets</span><span>.</span><span style="color: #FABD2F;">US_ASCII</span><span>, bits))</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      case</span><span style="color: #FABD2F;"> DecodeResult</span><span>(other, _)</span><span style="color: #8EC07C;"> =&gt;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        val</span><span style="color: #83A598;"> hex</span><span style="color: #8EC07C;"> =</span><span> (other </span><span style="color: #8EC07C;">&amp;</span><span style="color: #D3869B;"> 0xffff</span><span>).toHexString.toUpperCase</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">        Attempt</span><span>.failure(</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">          Err</span><span>(</span><span style="color: #FB4934;">s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Unable to detect the encoding using the values 0xF0F1 (EBCDIC) or 0x3031 (ASCII), found: 0x</span><span style="color: #A89984;">$</span><span>hex</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>        )</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>This codec will now be passed implicitly to all other codecs requiring an implicit <code>Charset</code>, allowing us to decode the strings correctly for both encoding types!</p>
+<h4 id="bonus-decoding-a-list-of-unknown-length">Bonus: decoding a list of unknown length</h4>
+<p>In the most simplified form, the X9.37 protocol contains record sections, and each section contains a Header record, followed by several data records and a Control record containing checksums and other verification information. Here's an example in ASCII art form:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="plain"><span class="giallo-l"><span>    ┌────────────────────────┬────────────────────────┐</span></span>
+<span class="giallo-l"><span>    │                        │                        │</span></span>
+<span class="giallo-l"><span>┌───┴────┐               ┌───┴───┐               ┌────┴───┐</span></span>
+<span class="giallo-l"><span>│File    │               │┌──────┼┐              │File    │</span></span>
+<span class="giallo-l"><span>│Header  │               ││Cash  ││              │Control │</span></span>
+<span class="giallo-l"><span>│Record  │               ││Letter││              │Record  │</span></span>
+<span class="giallo-l"><span>└────────┘               └┼──────┘│              └────────┘</span></span>
+<span class="giallo-l"><span>                          └───────┘</span></span></code></pre>
+<p>Unfortunately, neither the Header nor Control records specify the actual number of these Cash Letter records, and all scodec combinators I found that deal with lists expect a number specifying the number of items to decode.</p>
+<p>After a few iterations, I came up with the following function that tries to read a list of unknown size, and when it fails, returns the number of items it read so far:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #928374;font-style: italic;">/**</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">  * Decodes a list of unknown size, until the first failure, in which case returns the number of successful items.</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">  */</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">def</span><span style="color: #FABD2F;"> tryList</span><span>[</span><span style="color: #FABD2F;">A</span><span>](</span><span style="color: #83A598;">codec</span><span>:</span><span style="color: #FABD2F;"> Codec</span><span>[</span><span style="color: #FABD2F;">A</span><span>])</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Codec</span><span>[</span><span style="color: #FABD2F;">List</span><span>[</span><span style="color: #FABD2F;">A</span><span>]]</span><span style="color: #8EC07C;"> =</span><span style="color: #FB4934;"> new</span><span style="color: #FABD2F;"> Codec</span><span>[</span><span style="color: #FABD2F;">List</span><span>[</span><span style="color: #FABD2F;">A</span><span>]]</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> val</span><span style="color: #83A598;"> unboundedList</span><span style="color: #8EC07C;"> =</span><span> list(codec)</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> sizeBound</span><span style="color: #8EC07C;"> =</span><span> unboundedList.sizeBound</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> encode</span><span>(</span><span style="color: #83A598;">list</span><span>:</span><span style="color: #FABD2F;"> List</span><span>[</span><span style="color: #FABD2F;">A</span><span>])</span><span style="color: #8EC07C;"> =</span><span> unboundedList.encode(list)</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> decode</span><span>(</span><span style="color: #83A598;">buffer</span><span>:</span><span style="color: #FABD2F;"> BitVector</span><span>)</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    unboundedList.decode(buffer)</span><span style="color: #FB4934;"> match</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      case</span><span> s </span><span style="color: #8EC07C;">@</span><span style="color: #FABD2F;"> Attempt</span><span>.</span><span style="color: #FABD2F;">Successful</span><span>(_)</span><span style="color: #8EC07C;"> =&gt;</span><span> s</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      case</span><span> e </span><span style="color: #8EC07C;">@</span><span style="color: #FABD2F;"> Attempt</span><span>.</span><span style="color: #FABD2F;">Failure</span><span>(err)</span><span style="color: #8EC07C;"> =&gt;</span></span>
+<span class="giallo-l"><span>        err.context </span><span style="color: #FB4934;">match</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">          case</span><span> count </span><span style="color: #8EC07C;">::</span><span> _ </span><span style="color: #8EC07C;">=&gt;</span><span> listOfN(provide(count.toInt), codec).decode(buffer)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">          case</span><span> _          </span><span style="color: #8EC07C;">=&gt;</span><span> e</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>This did the job, and also got a thumbs up from Michael Pilquist, the creator of scodec, on the <a rel="external" href="https://discord.gg/wKn3cpfRVz">scodec Discord</a>!</p>
+<p>Finally, we can parse the X9.37 file using this top-level definition:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">case class</span><span style="color: #FABD2F;"> X937File</span><span>(</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  encoding</span><span>:</span><span style="color: #FABD2F;"> Charset</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  header</span><span>:</span><span style="color: #FABD2F;"> FileHeader</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  cashLetters</span><span>:</span><span style="color: #FABD2F;"> List</span><span>[</span><span style="color: #FABD2F;">CashLetter</span><span>],</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  control</span><span>:</span><span style="color: #FABD2F;"> FileControl</span></span>
+<span class="giallo-l"><span>)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> X937File</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  import</span><span style="color: #FABD2F;"> scala</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">util</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">Using</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> val</span><span style="color: #83A598;"> codec</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Codec</span><span>[</span><span style="color: #FABD2F;">X937File</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    &quot;</span><span style="color: #B8BB26;">X9.37 File</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;">        |</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>      (</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Charset</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;">        |</span><span style="color: #FABD2F;"> Codec</span><span>[</span><span style="color: #FABD2F;">Charset</span><span>]).flatPrepend </span><span style="color: #A89984;">{</span><span style="color: #FE8019;"> implicit</span><span> charset </span><span style="color: #8EC07C;">=&gt;</span></span>
+<span class="giallo-l"><span>      	(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">File Header</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;">  |</span><span style="color: #FABD2F;"> Codec</span><span>[</span><span style="color: #FABD2F;">FileHeader</span><span>])</span><span style="color: #8EC07C;"> ::</span></span>
+<span class="giallo-l"><span>      	(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Cash Letters</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> |</span><span> tryList(</span><span style="color: #FABD2F;">Codec</span><span>[</span><span style="color: #FABD2F;">CashLetter</span><span>]))</span><span style="color: #8EC07C;"> ::</span></span>
+<span class="giallo-l"><span>      	(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">File Control</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> |</span><span style="color: #FABD2F;"> Codec</span><span>[</span><span style="color: #FABD2F;">FileControl</span><span>])</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span>.as[</span><span style="color: #FABD2F;">X937File</span><span>]</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> read</span><span>(</span><span style="color: #83A598;">file</span><span>:</span><span style="color: #FABD2F;"> File</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Either</span><span>[</span><span style="color: #FABD2F;">Throwable</span><span>, </span><span style="color: #FABD2F;">X937File</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    Using</span><span>(</span><span style="color: #FB4934;">new</span><span style="color: #FABD2F;"> FileInputStream</span><span>(file))(read).toEither.flatten</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> read</span><span>(</span><span style="color: #83A598;">in</span><span>:</span><span style="color: #FABD2F;"> InputStream</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> Either</span><span>[</span><span style="color: #FABD2F;">Throwable</span><span>, </span><span style="color: #FABD2F;">X937File</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    val</span><span style="color: #83A598;"> bv</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> BitVector</span><span>.fromInputStream(in)</span></span>
+<span class="giallo-l"><span>    codec.decodeValue(bv).toTry.toEither</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span></span></code></pre>
+<p>Implementations of <code>FileHeader</code>, <code>CashLetter</code>, <code>FileControl</code> and others are left as an exercise for the reader 😄</p>
+<p>Happy parsing!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;bsp-and-intellij&#x2F;" rel="next" title="Using BSP effectively in IntelliJ and Scala">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Using BSP effectively in IntelliJ and Scala</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;working-with-shared-dependencies-in-zio-test&#x2F;" rel="prev" title="Working with shared dependencies in ZIO Test">
+        <span class="nav-title">Working with shared dependencies in ZIO Test</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

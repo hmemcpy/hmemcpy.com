@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Working with shared dependencies in ZIO Test | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;working-with-shared-dependencies-in-zio-test&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Working with shared dependencies in ZIO Test">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;working-with-shared-dependencies-in-zio-test&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Working with shared dependencies in ZIO Test</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2021-11-20T10:08:54Z">2021-11-20</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          7 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;working-with-shared-dependencies-in-zio-test.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>ZIO Test is a <a rel="external" href="https://zio.dev/datatypes/test/">testing library</a> in which all suites and individual tests are regular ZIO values. This means that all composition features that apply to ZIO also apply to tests, in particular, dependency management via the environment.</p>
+<p>In this post, I will explain how dependencies are used in ZIO Test, how to provide shared dependencies between tests, and how to modify them using Test Aspects. But first, let's understand how ZIO Test works under the hood.</p>
+<span id="continue-reading"></span>
+<p>If you're already familiar with ZIO Test and Test Aspects, feel free to <a href="https://hmemcpy.com/posts/working-with-shared-dependencies-in-zio-test/#Modifying-shared-dependencies-for-each-test">skip to the last section</a>.</p>
+<h1 id="introduction-to-zio-test">Introduction to ZIO Test</h1>
+<blockquote>
+<p><strong>Note</strong>: the following applies to ZIO 1.x. ZIO 2.0 introduces significant syntactic changes to the structure of the tests, though most details about the internals still apply.</p>
+</blockquote>
+<p>While ZIO Test (zio-test) is the library name, the tests themselves are broken into two categories: <em>Suites</em> and <em>Tests</em>. Suites are containers of tests; each suite may contain 0 or more tests inside of it.</p>
+<p>Here is the canonical "Hello world" ZIO Test. Let's break it down:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">console</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">_</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">test</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">_</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">test</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">environment</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">TestConsole</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> MySpec</span><span style="color: #FB4934;"> extends</span><span style="color: #FABD2F;"> DefaultRunnableSpec</span><span style="color: #A89984;"> {</span><span style="color: #928374;font-style: italic;">                 // (1)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> spec</span><span style="color: #8EC07C;"> =</span><span> suite(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">My spec</span><span style="color: #A89984;">&quot;</span><span>)(</span><span style="color: #928374;font-style: italic;">                              // (2)</span></span>
+<span class="giallo-l"><span>    testM(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Hello world</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span><span style="color: #928374;font-style: italic;">                                  // (3)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>        _     </span><span style="color: #8EC07C;">&lt;-</span><span> putStrLn(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Hello world!</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>        lines </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> TestConsole</span><span>.output                         </span><span style="color: #928374;font-style: italic;">// (4)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span style="color: #FB4934;"> yield</span><span> assertTrue(lines.contains(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Hello world!</span><span style="color: #D3869B;">\n</span><span style="color: #A89984;">&quot;</span><span>))</span><span style="color: #928374;font-style: italic;">  // (5)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span>,</span></span>
+<span class="giallo-l"><span>    ...                                                     </span><span style="color: #928374;font-style: italic;">// (6)</span></span>
+<span class="giallo-l"><span>  )</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<ol>
+<li>In ZIO Test, it's common to refer to suites of tests as Specs. Here we extend <code>DefaultRunnableSpec</code>, which is responsible for several things. More on that later.</li>
+<li>The abstract value <code>spec</code> must be implemented here by providing it with a <code>suite</code> containing tests or additional (nested) suites.</li>
+<li>The <code>test</code>/<code>testM</code> definitions describe tests that do not perform, or do perform, ZIO effects, respectively.</li>
+<li>Part of ZIO Test's in-memory implementations of base services, here, a test console allowing us to capture the output as a <code>Vector[String]</code></li>
+<li>The assertion syntax of <a rel="external" href="https://zio.dev/reference/test/assertions/smart-assertions/">Smart Assertions</a>, which are technically a part of ZIO 2.0, but were backported to ZIO 1.x due to their extreme usefulness.</li>
+<li>Additional tests or suites, separated by commas.</li>
+</ol>
+<h1 id="anatomy-of-a-zio-test">Anatomy of a ZIO Test</h1>
+<p>Most specs will typically extend <a rel="external" href="https://github.com/zio/zio/blob/06259b1bc79ddf548943486aed20d2b455e162be/test/shared/src/main/scala/zio/test/DefaultRunnableSpec.scala#L28"><code>DefaultRunnableSpec</code></a>, a base class provided by the ZIO Test library, which is, in fact, a <em>standalone application</em>, implementing a <code>main()</code> method, which means it can be executed on the command line from <code>java -jar</code>. <code>DefaultRunnableSpec</code> extends a base trait <code>RunnableSpec[R, E]</code>, providing it with a common <code>TestEnvironment</code> in <code>R</code>:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">type</span><span style="color: #FABD2F;"> TestEnvironment</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">  Annotations</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    with</span><span style="color: #FABD2F;"> Live</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    with</span><span style="color: #FABD2F;"> Sized</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    with</span><span style="color: #FABD2F;"> TestClock</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    with</span><span style="color: #FABD2F;"> TestConfig</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    with</span><span style="color: #FABD2F;"> TestConsole</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    with</span><span style="color: #FABD2F;"> TestRandom</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    with</span><span style="color: #FABD2F;"> TestSystem</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    with</span><span style="color: #FABD2F;"> ZEnv</span></span></code></pre>
+<p>The <code>TestEnvironment</code> consists of test implementations for all services required by <code>ZEnv</code>, in addition to test-specific services such as a <code>TestConsole</code> for capturing and manipulating console output, <code>TestClock</code> for setting and controlling the passage of time, and others.</p>
+<p>Under the hood, the <code>RunnableSpec</code> implementation calls the actual <a rel="external" href="https://github.com/zio/zio/blob/06259b1bc79ddf548943486aed20d2b455e162be/test/shared/src/main/scala/zio/test/TestRunner.scala#L42"><code>TestRunner</code></a> instance associated with it, which runs the tests in the spec <em>in parallel</em> (with up to 4 tests by default), and each test is executed by a <a rel="external" href="https://github.com/zio/zio/blob/06259b1bc79ddf548943486aed20d2b455e162be/test/shared/src/main/scala/zio/test/TestExecutor.scala#L34-L36"><code>TestExecutor</code></a>:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">def</span><span style="color: #FABD2F;"> run</span><span>(</span><span style="color: #83A598;">spec</span><span>:</span><span style="color: #FABD2F;"> ZSpec</span><span>[</span><span style="color: #FABD2F;">R</span><span>, </span><span style="color: #FABD2F;">E</span><span>], </span><span style="color: #83A598;">defExec</span><span>:</span><span style="color: #FABD2F;"> ExecutionStrategy</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> UIO</span><span>[</span><span style="color: #FABD2F;">ExecutedSpec</span><span>[</span><span style="color: #FABD2F;">E</span><span>]]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>  spec.annotated</span></span>
+<span class="giallo-l"><span>    .provideLayer(environment)</span></span>
+<span class="giallo-l"><span>    .foreachExec(defExec) ...</span></span>
+<span class="giallo-l"><span>  ... </span></span></code></pre>
+<p>Here, the <code>environment</code> is the "live" instance of our <code>TestEnvironment</code>, and it is provided to the spec using <code>provideLayer</code> (non-shared), which means that each test <em>gets a fresh copy</em> of the environment! It makes sense since we don't want to re-use the <code>Random</code> instance, for example, between two tests, so each test gets a fresh copy of Random.</p>
+<p>If we want to share a (stateful) value/service between the tests in the suite (for integration purposes, for instance), we need to provide it as <em>shared</em>, using one of the <code>provide*Shared</code> variants.</p>
+<h1 id="using-shared-dependencies-in-zio-test">Using shared dependencies in ZIO Test</h1>
+<p>For illustration, here's what using a shared value between tests looks like:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> MySharedService</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  val</span><span style="color: #83A598;"> live</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ULayer</span><span>[</span><span style="color: #FABD2F;">Has</span><span>[</span><span style="color: #FABD2F;">UUID</span><span>]]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> UIO</span><span>(</span><span style="color: #FABD2F;">UUID</span><span>.randomUUID()).toLayer    </span><span style="color: #928374;font-style: italic;">// (1)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> MySpec</span><span style="color: #FB4934;"> extends</span><span style="color: #FABD2F;"> DefaultRunnableSpec</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> spec</span><span style="color: #8EC07C;"> =</span><span> suite(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">My suite</span><span style="color: #A89984;">&quot;</span><span>)(</span></span>
+<span class="giallo-l"><span>    testM(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">test1</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>        uuid </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">UUID</span><span>]</span><span style="color: #928374;font-style: italic;">                                 // (2)</span></span>
+<span class="giallo-l"><span>        _    </span><span style="color: #8EC07C;">&lt;-</span><span> putStrLn(uuid.toString)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span style="color: #FB4934;"> yield</span><span> assertCompletes</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span>,</span></span>
+<span class="giallo-l"><span>    testM(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">test2</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>        uuid </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">UUID</span><span>]</span><span style="color: #928374;font-style: italic;">                                 // (2)</span></span>
+<span class="giallo-l"><span>        _    </span><span style="color: #8EC07C;">&lt;-</span><span> putStrLn(uuid.toString)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span style="color: #FB4934;"> yield</span><span> assertCompletes</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span>  ).provideSomeLayerShared[</span><span style="color: #FABD2F;">TestEnvironment</span><span>](</span><span style="color: #FABD2F;">MySharedService</span><span>.live)</span><span style="color: #928374;font-style: italic;"> // (3)</span></span></code></pre>
+<p>Here we're doing the following:</p>
+<ol>
+<li>A service layer definition. Here we're using <code>UUID</code> as the service for illustration</li>
+<li>Get the UUID service (causing the test to require <code>Has[UUID]</code> in addition to <code>TestEnvironment</code>) and print it out to the console</li>
+<li>Provide the UUID service layer as a partial <em>shared</em> layer, satisfying/eliminating the requirement for <code>Has[UUID]</code></li>
+</ol>
+<p>The last point is often a source of confusion, so let's expand on it:</p>
+<p>In ZIO, the <code>provide*Some*</code> variants are used to satisfy/eliminate partial requirements and specify the <em>remainder</em> to be satisfied by the caller, higher up. In our example above, our tests have the type</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FABD2F;">ZIO</span><span>[</span><span style="color: #FABD2F;">TestEnvironment</span><span>, </span><span style="color: #FABD2F;">E</span><span>, zio.test.</span><span style="color: #FABD2F;">TestResult</span><span>]</span></span></code></pre>
+<p>but requiring <code>Has[UUID]</code> (due to the use of <code>ZIO.service</code>) caused it to be typed as:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FABD2F;">ZIO</span><span>[</span><span style="color: #FABD2F;">TestEnvironment</span><span style="color: #FB4934;"> with</span><span style="color: #FABD2F;"> Has</span><span>[</span><span style="color: #FABD2F;">UUID</span><span>], </span><span style="color: #FABD2F;">E</span><span> ,zio.test.</span><span style="color: #FABD2F;">TestResult</span><span>]</span></span></code></pre>
+<p>To (partially) satisfy this requirement, we can provide the <code>Has[UUID]</code> part ourselves, and the remaining <code>TestEnvironment</code> will be provided by the <code>DefaultRunnableSpec</code> itself.</p>
+<p>Finally, by using the <code>provideSomeLayerShared</code> variant on the <em>suite</em> level, we're providing a layer that is <em>shared</em> between all the tests in that suite, and if we run this spec, we will see that the output is as follows:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="plain"><span class="giallo-l"><span>Testing started at 15:20 ...</span></span>
+<span class="giallo-l"><span>fc71c273-3824-46b2-8929-409544a19fa5</span></span>
+<span class="giallo-l"><span>fc71c273-3824-46b2-8929-409544a19fa5</span></span></code></pre>
+<p>This means that the service layer was created just once (creating a single UUID value), and all tests now accessing this value get the same one! What actually happens is that each test in the suite gets a <em>copy</em> of the suite's environment, along with any shared values in it.</p>
+<h1 id="modifying-shared-dependencies-for-each-test">Modifying shared dependencies for each test</h1>
+<p>Now that we know how to provide shared dependencies to tests, sometimes there's a need to modify a value/service in the test before it's executed (think of creating a fresh database per test for Postgres Testcontainer integration tests, which is the subject of an upcoming post!).</p>
+<p>This is done with <a rel="external" href="https://web.archive.org/web/20220121112307/https://zio.dev/version-1.x/howto/test-effects/">Test Aspects</a>. You can think of aspects as functions <code>ZIO =&gt; ZIO</code>, applying some transformation to the effect before/after its execution. Test Aspects cannot be used to <em>provide</em> or <em>eliminate</em> requirements from tests, but they can be used to <em>modify</em> the environment contained within the test!</p>
+<p>Taking inspiration from the <a rel="external" href="https://github.com/zio/zio/blob/06259b1bc79ddf548943486aed20d2b455e162be/test/shared/src/main/scala/zio/test/TestAspect.scala">existing aspects</a>, we can create the following <em>per-test</em> aspect called <code>newUuid</code>:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">def</span><span style="color: #FABD2F;"> newUuid</span><span style="color: #8EC07C;"> =</span><span style="color: #FB4934;"> new</span><span style="color: #FABD2F;"> PerTest</span><span>.</span><span style="color: #FABD2F;">AtLeastR</span><span>[</span><span style="color: #FABD2F;">Has</span><span>[</span><span style="color: #FABD2F;">UUID</span><span>]]</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> perTest</span><span>[</span><span style="color: #FABD2F;">R</span><span style="color: #8EC07C;"> &lt;:</span><span style="color: #FABD2F;"> Has</span><span>[</span><span style="color: #FABD2F;">UUID</span><span>], </span><span style="color: #FABD2F;">E</span><span>](</span><span style="color: #83A598;">test</span><span>:</span><span style="color: #FABD2F;"> ZIO</span><span>[</span><span style="color: #FABD2F;">R</span><span>, </span><span style="color: #FABD2F;">TestFailure</span><span>[</span><span style="color: #FABD2F;">E</span><span>], </span><span style="color: #FABD2F;">TestSuccess</span><span>])</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>      randomUuid </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> UIO</span><span>(</span><span style="color: #FABD2F;">UUID</span><span>.randomUUID())</span></span>
+<span class="giallo-l"><span>      updated    </span><span style="color: #8EC07C;">&lt;-</span><span> test.updateService[</span><span style="color: #FABD2F;">UUID</span><span>](_ </span><span style="color: #8EC07C;">=&gt;</span><span> randomUuid)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span style="color: #FB4934;"> yield</span><span> updated</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>This aspect states that an environment containing <em>at least</em> <code>Has[UUID]</code> is required (and recall that by using <code>ZIO.service[UUID]</code> in our tests, we now require it). In the <code>perTest</code> method of the aspect, we are given the test as a ZIO effect and can perform any operation on it!</p>
+<p>In particular, we can call <code>updateService</code> on it, <em>replacing</em> the existing UUID service value with the one we created in the line above! This means that the original (shared) UUID is replaced with this fresh one, and because this is a per-test aspect, it will be applied to each test individually, resulting in:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="plain"><span class="giallo-l"><span>Testing started at 15:23 ...</span></span>
+<span class="giallo-l"><span>dc723d70-83c1-4c6c-9478-7a2087533bb4</span></span>
+<span class="giallo-l"><span>728ed277-7d49-4b22-a5a3-6db3d32ff7b0</span></span></code></pre>
+<p>Meaning that each test got a fresh UUID value, despite it being provided as shared initially.</p>
+<p>Finally, putting it all together looks like this:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> MySharedService</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  val</span><span style="color: #83A598;"> live</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ULayer</span><span>[</span><span style="color: #FABD2F;">Has</span><span>[</span><span style="color: #FABD2F;">UUID</span><span>]]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> UIO</span><span>(</span><span style="color: #FABD2F;">UUID</span><span>.randomUUID()).toLayer</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> MySpec</span><span style="color: #FB4934;"> extends</span><span style="color: #FABD2F;"> DefaultRunnableSpec</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> spec</span><span style="color: #8EC07C;"> =</span><span> (suite(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">My suite</span><span style="color: #A89984;">&quot;</span><span>)(</span></span>
+<span class="giallo-l"><span>    testM(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">test1</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>        uuid </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">UUID</span><span>]</span></span>
+<span class="giallo-l"><span>        _    </span><span style="color: #8EC07C;">&lt;-</span><span> putStrLn(uuid.toString)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span style="color: #FB4934;"> yield</span><span> assertCompletes</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span>,</span></span>
+<span class="giallo-l"><span>    testM(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">test2</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>        uuid </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">UUID</span><span>]</span></span>
+<span class="giallo-l"><span>        _    </span><span style="color: #8EC07C;">&lt;-</span><span> putStrLn(uuid.toString)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span style="color: #FB4934;"> yield</span><span> assertCompletes</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span>  )</span><span style="color: #8EC07C;"> @@</span><span> newUuid).provideSomeLayerShared[</span><span style="color: #FABD2F;">TestEnvironment</span><span>](</span><span style="color: #FABD2F;">MySharedService</span><span>.live)</span></span></code></pre><h1 id="summary">Summary</h1>
+<p>This post's goal was to provide the background and motivation for using and modifying shared dependencies in ZIO Test. In the <a href="/posts/fast-isolated-postgres-tests-in-zio-test/">follow-up post</a>, I explain how to take advantage of this technique to improve upon <a href="/posts/running-postgres-integration-tests-easily-with-testcontainers-and-zio-test/">integration testing with Postgres Testcontainers</a> by over <strong>70%</strong>, by re-using a single Testcontainer instance for all the tests, giving each a fresh copy of the database for complete isolation!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;parsing-encoding-dependent-protocols-with-scodec&#x2F;" rel="next" title="Parsing character encoding-dependent protocols with scodec in Scala">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Parsing character encoding-dependent protocols with scodec in Scala</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;dont-lie-to-your-compiler&#x2F;" rel="prev" title="Don&#x27;t lie to your compiler">
+        <span class="nav-title">Don&#x27;t lie to your compiler</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

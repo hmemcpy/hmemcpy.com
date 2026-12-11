@@ -1,0 +1,181 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A case of mysterious spam links! | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;a-case-of-mysterious-spam-links-injection-by-block&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="A case of mysterious spam links!">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;a-case-of-mysterious-spam-links-injection-by-block&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">A case of mysterious spam links!</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2015-03-03T13:01:13Z">2015-03-03</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          2 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;a-case-of-mysterious-spam-links-injection-by-block&#x2F;index.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p><strong>Update:</strong> <em>I was rightly corrected by the creator of uBlock, those are not links, but CSS selectors inside a <code>&lt;style&gt;</code> tag, to cause the offending links to be removed from the page. Furthermore, those particular rules are being fed from AdBlock Plus'</em> <a rel="external" href="https://web.archive.org/web/20201231225304/https://easylist.adblockplus.org/en/"><em>EasyList</em></a><em>, and they are not related to uBlock.</em></p>
+<p>I was tweaking a <a rel="external" href="http://jekyllrb.com/">Jekyll</a> theme to match the style of our Bootstrap-based site, when I suddenly noticed an alarming links to porn/spam sites, visible inside Chrome tools:</p>
+<span id="continue-reading"></span>
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;a-case-of-mysterious-spam-links-injection-by-block&#x2F;image1.png" alt="" loading="lazy" decoding="async">
+    
+</figure>
+
+<p>Alarmed, I didn't know what to make of this at first. It's a custom (paid) Bootstrap theme, so I suspected either the theme or one of its plugins was the culprit, however I could not find any code that seemed to inject this particular style.</p>
+<p>Armed with fairly <a href="/posts/how-nancy-made-net-web-development-fun/">little knowledge</a> of dealing with web development, I decided to try and set a breakpoint inside the Chrome tools on the text inside the <code>&lt;style&gt;</code> element itself, by right-clicking and selecting <strong>Break on - Subtree modifications</strong>:</p>
+
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;a-case-of-mysterious-spam-links-injection-by-block&#x2F;image2.png" alt="" loading="lazy" decoding="async">
+    
+</figure>
+
+<p>I reloaded the page and then found myself inside a script called <strong>contentscript-start.js</strong>, which turned out to belong to <a rel="external" href="https://chrome.google.com/webstore/detail/%C2%B5block/cjpalhdlnbpafiamejdnhcphjbkeiagm?hl=en">uBlock Origin</a>:</p>
+
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;a-case-of-mysterious-spam-links-injection-by-block&#x2F;image3.png" alt="" loading="lazy" decoding="async">
+    
+</figure>
+
+<p>Thanks to George Pollard (<a rel="external" href="https://twitter.com/porges">@porges</a>) I was led to <a rel="external" href="https://github.com/gorhill/uBlock/issues/161">this issue</a> on the uBlock github, where it seemingly replaces all instances of <code>http://face*</code> with a matching filter (which, in this case, a link to a porn site). The reason for this is still unclear to me, as face* generates way more false positives (i.e. facebook).</p>
+<p>This also explains the other link: the bottom of my Bootstrap page contains a link to the Facebook and LinkedIn pages. uBlock must be matching <code>http://link*</code> as well.</p>
+<p>So if you find those while looking at your site through Chrome Dev Tools, don't be alarmed as I was - it's just your friendly neighborly adblock in action!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;how-to-get-changed-files-from-svn-between-two-revisions-with-powershell&#x2F;" rel="next" title="How to get changed files from SVN between two revisions with PowerShell">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">How to get changed files from SVN between two revisions with PowerShell</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;disabling-certain-invisibles-in-the-atom-editor&#x2F;" rel="prev" title="Disabling certain &quot;invisibles&quot; in the Atom Editor">
+        <span class="nav-title">Disabling certain &quot;invisibles&quot; in the Atom Editor</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

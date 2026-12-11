@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Running Postgres integration tests easily with TestContainers and ZIO Test | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;running-postgres-integration-tests-easily-with-testcontainers-and-zio-test&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Running Postgres integration tests easily with TestContainers and ZIO Test">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;running-postgres-integration-tests-easily-with-testcontainers-and-zio-test&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Running Postgres integration tests easily with TestContainers and ZIO Test</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2020-08-04T09:36:33Z">2020-08-04</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          5 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;running-postgres-integration-tests-easily-with-testcontainers-and-zio-test.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>Integration/end-to-end testing is considered one of the best indicators that your code functions correctly, and everything is wired up as it should. <a rel="external" href="https://www.testcontainers.org/">Testcontainers</a> is a wonderful library for creating and running embeddable Docker containers that can run alongside your tests, so you can have real implementations of your third-party dependencies, instead of relying on fragile mocks. Testcontainers is a mature Java library that comes out of the box with integrations for Postgres, Kafka, RabbitMQ, and <a rel="external" href="https://www.testcontainers.org/modules/databases/">many more</a>, as well as support for many test runners and even ports to <a rel="external" href="https://github.com/testcontainers">other languages</a>.</p>
+<p>In this short post, I'll explain how to integrate Testcontainers (the <a rel="external" href="https://github.com/testcontainers/testcontainers-scala">Scala flavor</a>) to play nicely with ZIO Test, showcasing some of the great composability features ZIO provides.</p>
+<span id="continue-reading"></span>
+<p>I will use a Postgres Testcontainer and <a rel="external" href="https://flywaydb.org/">Flyway</a> to perform migrations, intializing the databse schemas.</p>
+<h2 id="getting-started">Getting started</h2>
+<p>To play nicely with ZIO Test, we need to expose the Testcontainer as a <a rel="external" href="https://web.archive.org/web/20210507062600/https://zio.dev/docs/howto/use-modules-and-layers">ZLayer</a>, so it can be added to ZIO's <a rel="external" href="https://web.archive.org/web/20210725095411/https://zio.dev/docs/howto/test-effects">Test Environment</a>.</p>
+<p>We'll need to add the following dependencies to our <code>build.sbt</code>:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">org.flywaydb</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;">   %</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">flyway-core</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;">                      %</span><span> flywayVersion,</span></span>
+<span class="giallo-l"><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">ch.qos.logback</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> %</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">logback-classic</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;">                  %</span><span> logbackVersion,</span></span>
+<span class="giallo-l"><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">com.dimafeng</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;">   %%</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">testcontainers-scala-postgresql</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> %</span><span> testContainersVersion </span><span style="color: #8EC07C;">%</span><span style="color: #FABD2F;"> Test</span></span></code></pre>
+<p>This adds Flyway to perform the actual migrations, Logback to print useful output messages from the container, and the Scala wrapper of the Postgres Test container. Replace the <code>*Version</code> values with the actual latest versions available for these dependencies.</p>
+<p>Next, let's add introduce Testcontainers to ZIO:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> com</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">dimafeng</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">testcontainers</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">PostgreSQLContainer</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">blocking</span><span style="color: #A89984;">.</span><span>{</span><span style="color: #FABD2F;">effectBlocking</span><span>, </span><span style="color: #FABD2F;">Blocking</span><span>}</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">_</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> TestContainer</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  type</span><span style="color: #FABD2F;"> Postgres</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Has</span><span>[</span><span style="color: #FABD2F;">PostgreSQLContainer</span><span>]</span></span>
+<span class="giallo-l"><span>  </span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> postgres</span><span>(</span><span style="color: #83A598;">imageName</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Some</span><span>(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">postgres</span><span style="color: #A89984;">&quot;</span><span>))</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ZLayer</span><span>[</span><span style="color: #FABD2F;">Blocking</span><span>, </span><span style="color: #FABD2F;">Nothing</span><span>, </span><span style="color: #FABD2F;">Postgres</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    ZManaged</span><span>.make </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span>      effectBlocking </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        val</span><span style="color: #83A598;"> container</span><span style="color: #8EC07C;"> =</span><span style="color: #FB4934;"> new</span><span style="color: #FABD2F;"> PostgreSQLContainer</span><span>(</span></span>
+<span class="giallo-l"><span>          dockerImageNameOverride </span><span style="color: #8EC07C;">=</span><span> imageName,</span></span>
+<span class="giallo-l"><span>        )</span></span>
+<span class="giallo-l"><span>        container.start()</span></span>
+<span class="giallo-l"><span>        container</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span>.orDie</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span>(container </span><span style="color: #8EC07C;">=&gt;</span><span> effectBlocking(container.stop()).orDie).toLayer</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>By default, the Scala Postgres container wrapper will fetch version 9 of PostgreSQL, you can get a specific version by specifying the <code>imageName</code> parameter with a specific tag, e.g. <code>postgres:12.3</code>, or leaving <code>postgres</code> to fetch the <code>latest</code>.</p>
+<p>We use ZIO's <a rel="external" href="https://web.archive.org/web/20210725102633/https://zio.dev/docs/datatypes/resource/zmanaged">ZManaged</a> to wrap the creation and disposal of the container, wrapping the actual creation and shutdown in <code>effectBlocking</code> to signal to ZIO that this should be done on the blocking thread pool. This makes our ZLayer require the <code>Blocking</code> service. On shutdown, we stop the container. If creating or stopping fails for any reason, we'd like our test to terminate, which we do with <code>.orDie</code>, making any potential failures to be treated as defects, causing ZIO to shut down. Finally, we turn the ZManaged into a ZLayer by calling <code>toLayer</code> on it.</p>
+<p>And that's it! We now have a Postgres layer to plug into the ZIO tests.</p>
+<h2 id="performing-migrations">Performing migrations</h2>
+<p>Once our container has started, we want to populate the database with our schema, before the tests are run. For this, ZIO Tests provides a mechanism called <a rel="external" href="https://web.archive.org/web/20210725095411/https://zio.dev/docs/howto/test-effects">Test Aspects</a>, which allows, among other things, to execute an action <em>before</em> executing the tests. We can create a Test Aspect that runs the migration:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> com</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">dimafeng</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">testcontainers</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">PostgreSQLContainer</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> org</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">flywaydb</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">core</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">Flyway</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">ZIO</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">blocking</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">effectBlocking</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">import</span><span style="color: #FABD2F;"> zio</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">test</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">TestAspect</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">before</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> MigrationAspects</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> migrate</span><span>(</span><span style="color: #83A598;">schema</span><span>:</span><span style="color: #FABD2F;"> String</span><span>, </span><span style="color: #83A598;">paths</span><span>:</span><span style="color: #FABD2F;"> String</span><span style="color: #8EC07C;">*</span><span>)</span><span style="color: #8EC07C;"> =</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    val</span><span style="color: #83A598;"> migration</span><span style="color: #8EC07C;"> =</span><span style="color: #FB4934;"> for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>      pg </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> ZIO</span><span>.service[</span><span style="color: #FABD2F;">PostgreSQLContainer</span><span>]</span></span>
+<span class="giallo-l"><span>      _  </span><span style="color: #8EC07C;">&lt;-</span><span> runMigration(pg.jdbcUrl, pg.username, pg.password, schema, </span><span style="color: #83A598;">paths</span><span>:</span><span style="color: #8EC07C;"> _*</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span style="color: #FB4934;"> yield</span><span> ()</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span>    before(migration.orDie)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> runMigration</span><span>(</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    url</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    username</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    password</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    schema</span><span>:</span><span style="color: #FABD2F;"> String</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    locations</span><span>:</span><span style="color: #FABD2F;"> String</span><span style="color: #8EC07C;">*</span></span>
+<span class="giallo-l"><span>  )</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    effectBlocking </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">      Flyway</span></span>
+<span class="giallo-l"><span>        .configure()</span></span>
+<span class="giallo-l"><span>        .dataSource(url, username, password)</span></span>
+<span class="giallo-l"><span>        .schemas(schema)</span></span>
+<span class="giallo-l"><span>        .locations(</span><span style="color: #83A598;">locations</span><span>:</span><span style="color: #8EC07C;"> _*</span><span>)</span></span>
+<span class="giallo-l"><span>        .load()</span></span>
+<span class="giallo-l"><span>        .migrate()</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>Here we define a function <code>migrate</code> that takes in the name of the <code>schema</code> for the migration, as well as the paths where the migration scripts are located. Because the container assigns a random port each time it starts, we fetch the container service and perform the migration using its parameters (such as the <code>jdbcUrl</code>). Again, because <code>Flyway</code> is a Java API, we wrap it with <code>effectBlocking</code> to ensure ZIO runs it on the blocking thread pool.</p>
+<h2 id="putting-it-all-together">Putting it all together</h2>
+<p>Finally, we can put it all together into a test that looks like this:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> MyPostgresIntegrationSpec</span><span style="color: #FB4934;"> extends</span><span style="color: #FABD2F;"> DefaultRunnableSpec</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  val</span><span style="color: #83A598;"> postgresLayer</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Blocking</span><span>.live </span><span style="color: #8EC07C;">&gt;&gt;&gt;</span><span style="color: #FABD2F;"> TestContainer</span><span>.postgres()</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  val</span><span style="color: #83A598;"> testEnv</span><span style="color: #8EC07C;"> =</span><span> zio.test.environment.testEnvironment </span><span style="color: #8EC07C;">++</span><span> postgresLayer</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  val</span><span style="color: #83A598;"> spec</span><span style="color: #8EC07C;"> =</span><span> suite(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Postgres integration</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>    testM(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Can create and fetch a customer</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">      for</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span>        userId </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerService</span><span>.create(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">testUser</span><span style="color: #A89984;">&quot;</span><span>, </span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">testPassword</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>        result </span><span style="color: #8EC07C;">&lt;-</span><span style="color: #FABD2F;"> CustomerService</span><span>.find(userId)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span style="color: #FB4934;"> yield</span><span> assert(result.id)(equalTo(userId))</span><span style="color: #FB4934;"> &amp;&amp;</span></span>
+<span class="giallo-l"><span>              assert(result.username)(equalTo(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">testUser</span><span style="color: #A89984;">&quot;</span><span>))</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span><span>.provideCustomLayer(testEnv)</span><span style="color: #8EC07C;"> @@</span><span> migrate(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">customers</span><span style="color: #A89984;">&quot;</span><span>, </span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">filesystem:src/customers/resources/db/migration</span><span style="color: #A89984;">&quot;</span><span>)</span></span></code></pre>
+<p>We create a test environment <code>testEnv</code> by combining the default ZIO Test environment layer with the Postgres layer, and passing it to the test suite using <code>provideCustomLayer</code>. In addition, we perform the migration at the start of each test by applying <code>migrate</code> using the <code>@@</code> operator. Finally, depending on the organization of your modules, you can specify custom paths to your migration scripts, as well as the schema name.</p>
+<p>And that's it, we now have an integration test that starts Postgres, performs the migration, and runs your test. When it's finished, ZIO gracefully shuts down the container!</p>
+<h2 id="bonus-making-it-nicer">Bonus: making it nicer</h2>
+<p>Here are a few tweaks you can do to the above setup:</p>
+<h3 id="specifying-a-default-schema">Specifying a default schema</h3>
+<p>By default, the Postgres Testcontainer does not provide a way to specify a <code>currentSchema</code> parameter on the JDBC URL. We can fix this with some good, old-fashioned inheritance:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FE8019;">final</span><span style="color: #FB4934;"> class</span><span style="color: #FABD2F;"> SchemaAwarePostgresContainer</span><span>(</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  dockerImageNameOverride</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  databaseName</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  pgUsername</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  pgPassword</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  mountPostgresDataToTmpfs</span><span>:</span><span style="color: #FABD2F;"> Boolean</span><span style="color: #8EC07C;"> =</span><span style="color: #D3869B;"> false</span><span>,</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  currentSchema</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span></span>
+<span class="giallo-l"><span>)</span><span style="color: #FB4934;"> extends</span><span style="color: #FABD2F;"> PostgreSQLContainer</span><span>(</span></span>
+<span class="giallo-l"><span>      dockerImageNameOverride,</span></span>
+<span class="giallo-l"><span>      databaseName,</span></span>
+<span class="giallo-l"><span>      pgUsername,</span></span>
+<span class="giallo-l"><span>      pgPassword,</span></span>
+<span class="giallo-l"><span>      mountPostgresDataToTmpfs</span></span>
+<span class="giallo-l"><span>    )</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> jdbcUrl</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> String</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span>    currentSchema.fold(</span><span style="color: #83A598;">super</span><span>.jdbcUrl)(schema </span><span style="color: #8EC07C;">=&gt;</span><span style="color: #FB4934;"> s</span><span style="color: #A89984;">&quot;${</span><span style="color: #83A598;">super</span><span>.jdbcUrl</span><span style="color: #A89984;">}</span><span style="color: #B8BB26;">&amp;currentSchema=</span><span style="color: #A89984;">$</span><span>schema</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span></span></code></pre>
+<p>We'll extend <code>PostgreSQLContainer</code> to allow specifying the <code>currentSchema</code> as a constructor argument (in addition to all the others), and will override <code>jdbcUrl</code> to append it to the URL (if was specified). Now, let's replace our ZLayer creation function with the new class:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">  type</span><span style="color: #FABD2F;"> Postgres</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Has</span><span>[</span><span style="color: #FABD2F;">SchemaAwarePostgresContainer</span><span>]</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  def</span><span style="color: #FABD2F;"> postgres</span><span>(</span><span style="color: #83A598;">currentSchema</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span><span>)</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ZLayer</span><span>[</span><span style="color: #FABD2F;">Blocking</span><span>, </span><span style="color: #FABD2F;">Nothing</span><span>, </span><span style="color: #FABD2F;">Postgres</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    ZManaged</span><span>.make </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span>      effectBlocking </span><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        val</span><span style="color: #83A598;"> container</span><span style="color: #8EC07C;"> =</span><span style="color: #FB4934;"> new</span><span style="color: #FABD2F;"> SchemaAwarePostgresContainer</span><span>(</span></span>
+<span class="giallo-l"><span>          dockerImageNameOverride </span><span style="color: #8EC07C;">=</span><span style="color: #FABD2F;"> Some</span><span>(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">postgres</span><span style="color: #A89984;">&quot;</span><span>),</span></span>
+<span class="giallo-l"><span>          currentSchema </span><span style="color: #8EC07C;">=</span><span> currentSchema</span></span>
+<span class="giallo-l"><span>        )</span></span>
+<span class="giallo-l"><span>        container.start()</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">        DockerLoggerFactory</span><span>.getLogger(container.container.getDockerImageName).info(</span><span style="color: #FB4934;">s</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">⚡</span><span style="color: #A89984;"> ${</span><span>container.jdbcUrl</span><span style="color: #A89984;">}&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>        container</span></span>
+<span class="giallo-l"><span style="color: #A89984;">      }</span><span>.orDie</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span><span>(container </span><span style="color: #8EC07C;">=&gt;</span><span> effectBlocking(container.stop()).orDie).toLayer</span></span></code></pre>
+<p>Note that the parameter to <code>postgres()</code> now accepts the schema name instead of the docker image name, the container will fetch the latest available PostgresSQL image. Tweak this according to your needs.</p>
+<p>In addition, I've added an log output line using the Testcontainer's Docker logger to print out the JDBC URL for easier debugging.</p>
+<h3 id="creating-an-itspec-for-easier-integration-tests">Creating an <code>ITSpec</code> for easier integration tests</h3>
+<p>Last thing we can do is to create a base class to hide all this work, allowing us to write integration tests without adding any of the boilerplate. This was adapted from an excellent library called <a rel="external" href="https://github.com/gaelrenoux/tranzactio">tranzactio</a> by Gaël Renoux, which helps Doobie (and Anorm) play nice with ZIO:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> ITSpec</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  type</span><span style="color: #FABD2F;"> ITEnv</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> TestEnvironment</span><span style="color: #FB4934;"> with</span><span style="color: #FABD2F;"> Logging</span><span style="color: #FB4934;"> with</span><span style="color: #FABD2F;"> Postgres</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">abstract</span><span style="color: #FB4934;"> class</span><span style="color: #FABD2F;"> ITSpec</span><span>(</span><span style="color: #83A598;">schema</span><span>:</span><span style="color: #FABD2F;"> Option</span><span>[</span><span style="color: #FABD2F;">String</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> None</span><span>)</span><span style="color: #FB4934;"> extends</span><span style="color: #FABD2F;"> RunnableSpec</span><span>[</span><span style="color: #FABD2F;">ITEnv</span><span>, </span><span style="color: #FABD2F;">Any</span><span>]</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  type</span><span style="color: #FABD2F;"> ITSpec</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> ZSpec</span><span>[</span><span style="color: #FABD2F;">ITEnv</span><span>, </span><span style="color: #FABD2F;">Any</span><span>]</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> aspects</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> List</span><span>[</span><span style="color: #FABD2F;">TestAspect</span><span>[</span><span style="color: #FABD2F;">Nothing</span><span>, </span><span style="color: #FABD2F;">ITEnv</span><span>, </span><span style="color: #FABD2F;">Nothing</span><span>, </span><span style="color: #FABD2F;">Any</span><span>]]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    List</span><span>(</span><span style="color: #FABD2F;">TestAspect</span><span>.timeout(</span><span style="color: #D3869B;">60</span><span>.seconds))</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  override</span><span style="color: #FB4934;"> def</span><span style="color: #FABD2F;"> runner</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> TestRunner</span><span>[</span><span style="color: #FABD2F;">ITEnv</span><span>, </span><span style="color: #FABD2F;">Any</span><span>]</span><span style="color: #8EC07C;"> =</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    TestRunner</span><span>(</span><span style="color: #FABD2F;">TestExecutor</span><span>.default(itLayer))</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">  val</span><span style="color: #83A598;"> itLayer</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ULayer</span><span>[</span><span style="color: #FABD2F;">ITEnv</span><span>]</span><span style="color: #8EC07C;"> =</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    val</span><span style="color: #83A598;"> postgres</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Blocking</span><span>.live </span><span style="color: #8EC07C;">&gt;&gt;&gt;</span><span style="color: #FABD2F;"> TestContainer</span><span>.postgres(schema)</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    val</span><span style="color: #83A598;"> logging</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Slf4jLogger</span><span>.make(</span><span style="color: #FABD2F;">LogFmtRenderer</span><span>())</span></span>
+<span class="giallo-l"><span>    ... </span><span style="color: #928374;font-style: italic;">// other services you might want to create for testing</span></span>
+<span class="giallo-l"><span>    testEnvironment </span><span style="color: #8EC07C;">++</span><span> logging </span><span style="color: #8EC07C;">++</span><span> postgres</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span><span>.orDie</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>Which allows us to create Postgres-powered integration specs like this:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span style="color: #FB4934;">object</span><span style="color: #FABD2F;"> MyITSpec</span><span style="color: #FB4934;"> extends</span><span style="color: #FABD2F;"> ITSpec</span><span>(</span><span style="color: #FABD2F;">Some</span><span>(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">schemaName</span><span style="color: #A89984;">&quot;</span><span>))</span><span style="color: #A89984;"> {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">  val</span><span style="color: #83A598;"> spec</span><span style="color: #8EC07C;">:</span><span style="color: #FABD2F;"> ITSpec</span><span style="color: #8EC07C;"> =</span><span> suite(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Integration suite</span><span style="color: #A89984;">&quot;</span><span>)(</span></span>
+<span class="giallo-l"><span>    testM(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">...</span><span style="color: #A89984;">&quot;</span><span>)</span><span style="color: #A89984;"> { }</span></span>
+<span class="giallo-l"><span>  )</span><span style="color: #8EC07C;"> @@</span><span> migrate(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">schemaName</span><span style="color: #A89984;">&quot;</span><span>, </span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">filesystem:path/to/resources/for/migration</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>And the <code>ITSpec</code> base suite will provide all the necessery environments for us! Note that <code>val spec: ITSpec</code> must have <code>ITSpec</code> type ascription, otherwise Scala will not be able to correctly infer all the requirements.</p>
+<p>Happy testing!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;talks-i-liked&#x2F;" rel="next" title="Talks I liked">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Talks I liked</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;scala-3-goodies-for-scala-2-developers&#x2F;" rel="prev" title="Scala 3 goodies for Scala 2 developers">
+        <span class="nav-title">Scala 3 goodies for Scala 2 developers</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

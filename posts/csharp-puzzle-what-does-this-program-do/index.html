@@ -1,0 +1,177 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C# Puzzle: What does this program do? | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;csharp-puzzle-what-does-this-program-do&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="C# Puzzle: What does this program do?">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;csharp-puzzle-what-does-this-program-do&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">C# Puzzle: What does this program do?</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2010-07-13T07:04:11Z">2010-07-13</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          1 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;csharp-puzzle-what-does-this-program-do.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>Consider the following code:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">class</span><span style="color: #FABD2F;"> Woot</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">    private static</span><span style="color: #FB4934;"> float</span><span style="color: #8EC07C;"> PI</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">    private static</span><span style="color: #FB4934;"> bool</span><span style="color: #8EC07C;"> initialized =</span><span style="color: #B8BB26;"> doInitialize</span><span style="color: #A89984;">();</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">    private static</span><span style="color: #FB4934;"> bool</span><span style="color: #B8BB26;"> doInitialize</span><span style="color: #A89984;">()</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        if</span><span style="color: #A89984;"> (</span><span style="color: #FB4934;">!</span><span style="color: #8EC07C;">initialized</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">            var</span><span style="color: #8EC07C;"> thread = new</span><span style="color: #FABD2F;"> Thread</span><span style="color: #A89984;">(()</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #A89984;"> {</span><span style="color: #8EC07C;"> PI =</span><span style="color: #D3869B;"> 3.14f</span><span style="color: #A89984;">; });</span></span>
+<span class="giallo-l"><span style="color: #83A598;">            thread</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Start</span><span style="color: #A89984;">();</span></span>
+<span class="giallo-l"><span style="color: #83A598;">            thread</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Join</span><span style="color: #A89984;">();</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        }</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        return</span><span style="color: #D3869B;"> true</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">    public static</span><span style="color: #FB4934;"> void</span><span style="color: #B8BB26;"> Main</span><span style="color: #A89984;">(</span><span style="color: #FB4934;">string</span><span style="color: #A89984;">[]</span><span style="color: #FABD2F;"> args</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    {</span></span>
+<span class="giallo-l"><span style="color: #83A598;">        Console</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">WriteLine</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">PI</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>What is the output of this program? Is it:</p>
+<span id="continue-reading"></span>
+<ol>
+<li>3.14</li>
+<li>0</li>
+<li>Throws exception</li>
+<li>None of the above</li>
+</ol>
+<p>To find out the answer to this puzzle, as well as many others, watch the <a rel="external" href="https://web.archive.org/web/20100715053424/http://streaming.ndc2010.no:80/tcs/?id=E915B78B-D9B7-4CE9-96DA-2B794391AD2F">C# Puzzlers</a> talk with <a href="http://blogs.msdn.com/b/ericlippert/">Eric Lippert</a> and <a href="http://gafter.blogspot.com/">Neal Gafter</a> from NDC 2010. How many did you get right?</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;ever-wanted-to-know-why-you-got-the-badge-on-stackoverflow-now-you-can&#x2F;" rel="next" title="Ever wanted to know why you got the badge on StackOverflow? Now you can!">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Ever wanted to know why you got the badge on StackOverflow? Now you can!</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;making-productivity-power-tools-visual-studio-2010-play-nicely-with-resharper&#x2F;" rel="prev" title="Making Productivity Power Tools for Visual Studio 2010 play nicely with ReSharper">
+        <span class="nav-title">Making Productivity Power Tools for Visual Studio 2010 play nicely with ReSharper</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

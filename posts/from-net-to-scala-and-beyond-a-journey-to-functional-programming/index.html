@@ -1,0 +1,224 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>From .NET to Scala and beyond: a journey to Functional Programming | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;from-net-to-scala-and-beyond-a-journey-to-functional-programming&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="From .NET to Scala and beyond: a journey to Functional Programming">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;from-net-to-scala-and-beyond-a-journey-to-functional-programming&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">From .NET to Scala and beyond: a journey to Functional Programming</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2017-05-17T11:24:13Z">2017-05-17</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          11 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;from-net-to-scala-and-beyond-a-journey-to-functional-programming.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p><em>Original title was "Monads solve a problem you might not have, but it's a nice problem to have", which is an homage to a <a rel="external" href="https://web.archive.org/web/20241011014312/https://kozmic.net/2012/10/23/ioc-container-solves-a-problem-you-might-not-have-but-its-a-nice-problem-to-have/">great post</a> by <a rel="external" href="https://twitter.com/kkozmic">Krzysztof Koźmic</a> about IoC containers.</em></p>
+<p>I can't think of another 5-letter word that strikes fear in the hearts of so many developers coming from an object-oriented/imperative language to a functional one. So much so that this and other M-words are outright <a rel="external" href="https://fsharpforfunandprofit.com/about/#banned">banned</a> on some resources.</p>
+<p>Most "monad tutorials" suffer from what <a rel="external" href="https://twitter.com/maxkreminski">Max Kreminski</a> calls a <em>problem-solution ordering issue</em> in his fantastic post on <a rel="external" href="https://mkremins.github.io/blog/doors-headaches-intellectual-need/">intellectual need</a>: they hand you monads as a solution before you've ever felt the problem.</p>
+<span id="continue-reading"></span>
+<p>I ran straight into this myself. Shortly after moving from .NET to Scala at Wix, I was reading up on how to do dependency injection in Scala (because of course we all know we need to inject our dependencies). I found something called the Cake Pattern - great name! - and mentioned it to a friend who had been doing functional programming for years. His response: "Don't use the Cake Pattern, look at Free Monads instead," followed by a link to the Cats documentation: <em>"A free monad is a construction which allows you to build a monad for any functor."</em></p>
+<p>My immediate reaction was: <em>huh?</em> I was vaguely familiar with monads, had no idea what a functor was, and couldn't see what any of this had to do with dependency injection.</p>
+<p>It took me a long time - reading, re-reading, and re-watching the same talks on YouTube over and over - until one day I had my own epiphany and finally "understood monads". Right on schedule, just as Douglas Crockford <a rel="external" href="http://lambda-the-ultimate.org/node/4670">predicted</a>, I immediately lost my ability to explain them to others. Yet something clicked retroactively: those previously literally-Greek definitions suddenly made sense, because I finally had an intuition for the problem they were solving.</p>
+<p>With great power comes great responsibility of NOT writing yet another monad tutorial. Instead, I'll try to recreate the <em>intellectual need</em> for the problem that has monads as its solution.</p>
+<h2 id="unlearning-to-walk">Unlearning to walk</h2>
+<p>The hardest part of learning something radically different is trying to map it onto what you already know, and failing miserably.</p>
+<p>About a year ago (at the time of writing), I decided to take a break from .NET and explore what else was out there. I landed a job at Wix.com, which I knew to be a (mostly) Scala company on the backend. As a first step, I needed to learn Scala. Pretty quickly it became apparent that there are two camps of Scala: those who use it as a "better Java" - concise syntax with nice support for functional features - and those who treat it as a kind of Haskell on the JVM.</p>
+<p>For most people coming from imperative/object-oriented languages, the mere mention of Haskell usually results in hitting the back button in their browser. Haskell gets associated with academics and university courses. Until very recently, I was proudly in the group that dismissed Haskell as irrelevant - I could not imagine it being useful for solving Real Life™ problems, like building a Visual Studio plugin or even a typical CRUD app.</p>
+<p>Little did I know that a simple Hello World app in Haskell would change my views forever.</p>
+<h3 id="functional-inception">Functional inception</h3>
+<p>I was watching a talk by <a rel="external" href="https://twitter.com/runarorama">Rúnar Bjarnason</a>, one of the authors of <a rel="external" href="https://www.manning.com/books/functional-programming-in-scala">Functional Programming in Scala</a> (AKA the "Red Book"), titled <a rel="external" href="https://www.infoq.com/presentations/io-functional-side-effects">Purely Functional I/O</a>, which I highly recommend watching (at least the first half, even if you don't use Scala). He outlines the principles of functional programming, and why we can't really do "pure" FP in most programming languages. The problem lies with the fact that any function can perform I/O - or "have side-effects" - causing us to lose most of the benefits of functional programming.</p>
+<p>Those benefits, outlined in <a rel="external" href="http://degoes.net/articles/easy-monads">this post</a> by John A De Goes, come down to just 3 properties that functions must exhibit:</p>
+<ol>
+<li><strong>Totality</strong>. A function must yield a value for every possible input.</li>
+<li><strong>Determinism</strong>. A function must yield the same value for the same input.</li>
+<li><strong>Purity</strong>. A function's only effect must be the computation of its return value, <em>and nothing else</em>.</li>
+</ol>
+<p>These properties give you predictability, local reasoning, easy composition, and straightforward tests without mocks. And all three are broken by "side-effects" - things like reading a file, talking to a database, starting threads, or throwing exceptions. More precisely, side-effects violate <a rel="external" href="https://en.wikipedia.org/wiki/Referential_transparency">referential transparency</a> (RT), where any expression in a program can be safely replaced with its evaluated result without changing the program's behavior. A function is "pure" if it is RT for all RT arguments, which means a side-effect is simply <em>anything</em> that violates RT.</p>
+<p>Here's the catch: side-effects are infectious, like a GPL license. Most of our everyday business logic is already pretty functional - passing immutable data around - until we inject a database connection or HTTP client down into the lowest layers. The moment one function deep inside your codebase performs an impure side-effect, everything calling it becomes impure too. You lose determinism and local reasoning, and suddenly the only way to verify your code is to spin up mocks and inspect state after the fact.</p>
+<p>Side-effects themselves aren't evil - obviously we need to talk to databases and the network! What we really want is to turn accidental, hidden <em>side-effects</em> into explicit <em>effects</em> kept at the boundary of our program.</p>
+<p>In a world of pure functions that always return a value, there is no such thing as <code>void</code>. Given these "restrictions", how can we possibly do anything useful in a purely functional language?</p>
+<h3 id="hello-functional-world">Hello, (functional) World</h3>
+<p>Here's when my worldview flipped on its head. In practically any programming language in the world you can write a program that says hello. It will typically look like this in C#:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #83A598;">Console</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">WriteLine</span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">What is your name?</span><span style="color: #A89984;">&quot;);</span></span>
+<span class="giallo-l"><span style="color: #83A598;">Console</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">WriteLine</span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">Hello </span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> +</span><span style="color: #83A598;"> Console</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">ReadLine</span><span style="color: #A89984;">());</span></span></code></pre>
+<p>or like this in Scala:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="scala"><span class="giallo-l"><span>println(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">What is your name?</span><span style="color: #A89984;">&quot;</span><span>)</span></span>
+<span class="giallo-l"><span>println(</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Hello </span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> +</span><span> readLine)</span></span></code></pre>
+<p>When this program is compiled and run, it prints the first line to the screen, waits until we type something and press enter, concatenates our input with <code>"Hello "</code>, and prints the combined string. This is universally true in almost any programming language out there.</p>
+<p>If we try to write the same program in Haskell:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="haskell"><span class="giallo-l"><span>putStrLn </span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">What is your name?</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"><span>putStrLn </span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">Hello, </span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> ++</span><span> getLine</span><span style="color: #A89984;">)</span></span></code></pre>
+<p>it will not even compile, giving us the following error:</p>
+<blockquote>
+<p>Couldn't match expected type <code>String</code> with actual type <code>IO String</code><br />
+In the second argument of <code>(++)</code>, namely <code>getLine</code></p>
+</blockquote>
+<p>The error tells us that the value returned from <code>getLine</code> is not a <code>String</code>, but rather something called <code>IO String</code>. What <code>IO</code> is doesn't matter right now - the point is that they are incompatible types. <code>IO</code> serves as a wrapper, a context around some string value.</p>
+<p>The most obvious and immediate question is - fine, I have an <code>IO String</code>, how do I get the <code>String</code> out? The answer is: you <em>can't</em>. There is no way to get the string out of <code>IO</code> using normal means. The only way to use the value is to <strong>bind</strong> it to another function (using a funny-looking Haskell operator <code>&gt;&gt;=</code>, pronounced <code>bind</code>). Here is what the "fixed" program looks like:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="haskell"><span class="giallo-l"><span style="color: #FABD2F;">main</span><span style="color: #8EC07C;"> ::</span><span style="color: #FE8019;"> IO</span><span style="color: #A89984;"> ()</span></span>
+<span class="giallo-l"><span>main </span><span style="color: #8EC07C;">=</span><span> putStrLn </span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">What is your name?</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> &gt;&gt;</span><span> </span></span>
+<span class="giallo-l"><span>       getLine </span><span style="color: #8EC07C;">&gt;&gt;= \</span><span>n </span><span style="color: #8EC07C;">-&gt;</span><span> putStrLn </span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">Hello, </span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> ++</span><span> n</span><span style="color: #A89984;">)</span></span></code></pre>
+<p>Which <em>binds</em> the result of <code>getLine</code> to the input parameter <code>n</code> of a lambda expression, which passes it to <code>putStrLn</code>. (Lambdas in Haskell are defined with a <code>\</code>, which makes it look like the symbol <code>λ</code>.)</p>
+<p>Another way of writing this program is with <strong>do-notation</strong>, which makes it look more imperative:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="haskell"><span class="giallo-l"><span style="color: #FABD2F;">main</span><span style="color: #8EC07C;"> ::</span><span style="color: #FE8019;"> IO</span><span style="color: #A89984;"> ()</span><span> </span></span>
+<span class="giallo-l"><span>main </span><span style="color: #8EC07C;">=</span><span style="color: #FB4934;"> do</span><span> </span></span>
+<span class="giallo-l"><span>  putStrLn </span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">What is your name?</span><span style="color: #A89984;">&quot;</span><span> </span></span>
+<span class="giallo-l"><span>  name </span><span style="color: #8EC07C;">&lt;-</span><span> getLine </span></span>
+<span class="giallo-l"><span>  putStrLn </span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">Hello, </span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> ++</span><span> name</span><span style="color: #A89984;">)</span></span></code></pre>
+<p>The <code>name &lt;- getLine</code> expression is the equivalent of <code>from name in getLine</code> in a C# LINQ query.</p>
+<h3 id="enter-the-monad">Enter the Monad</h3>
+<p>It should be no surprise at this point to discover that <code>IO</code> is a <strong>monad</strong> - <a rel="external" href="https://twitter.com/nixcraft/status/739383796626128896">everything in Haskell is a monad</a>. I still haven't defined what a monad is, and for now, I'm not going to. Instead, look at what this construct actually <em>does</em>.</p>
+<p>Haskell is a <strong>purely functional</strong>, lazily evaluated language. By definition, all of its functions must be pure. That may sound limiting - we can't just do a <code>File.Open</code> in the middle of a Haskell function - yet it gives us a remarkable consequence: since all functions in Haskell are pure and referentially transparent, every Haskell program is a <em>single referentially transparent expression</em>. A program in Haskell represents an exact <em>description</em> of what it is going to do. It's pure data, as far as the developer and the compiler are concerned. Reading a Haskell program tells you <strong>exactly</strong> what will happen when it executes - no hidden <em>side-effects</em>, no surprises.</p>
+<p>This brings me to the <code>IO</code> type. In Haskell, it represents a value that depends on an I/O operation. We don't know (and can't know) what the value will be ahead of time, and that doesn't matter. The <em>effect</em> of <code>IO</code> is to produce a value that depends on interacting with the outside world, while to the compiler it's just a plain value of type <code>IO String</code>. The type itself makes that interaction explicit.</p>
+<p>In Haskell, Scala, F#, and others we also have an <code>Option</code> type (called <code>Maybe</code> in Haskell), whose purpose is to represent a value that may or may not be there. Regardless of whether the value exists, we can still pass it around, transform it, and <code>bind</code>/<code>map</code> over it. The <em>effect</em> of <code>Option</code> is optionality.</p>
+<p>Both <code>IO</code> and <code>Option</code> fulfill the same role: representing an underlying value in a specific context. For <code>IO</code>, that context is interaction with the outside world. For <code>Option</code>, it's optionality. Both are <strong>monads</strong> - a uniform way to explicitly encode effects in the type definition itself, and compose computations inside those contexts without prematurely escaping them.</p>
+<h3 id="learning-to-walk-again">Learning to walk again</h3>
+<p>This finally brings me to the point of this apparent "intro to Haskell" tutorial I accidentally wrote: turning implicit side-effects into explicit monadic context turned out to be useful for all sorts of other concerns too - reading configuration from an environment (the Reader monad, the functional counterpart to "dependency injection"), writing to a log (the Writer monad), threading state (the State monad), and more. Problems that superficially look completely different can be solved with the exact same pattern.</p>
+<p>In Haskell, monads solved the problem of controlling effects because there is no other way, so they became first-class citizens in the standard library. In stricter, multi-paradigm languages like F# or Scala, they're optional and can be mixed with "impure" code. Most importantly, monads are just one tool in the toolbox - useful, not the whole point of FP.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>When I began writing this post I had no idea where it would go. I promised I wouldn't try to explain monads, and I feel like I inadvertently did anyway.</p>
+<p>Looking back, I finally understand why tutorials alone never made monads click for me in C#. Eric Lippert <a rel="external" href="https://ericlippert.com/category/monads/">made a great attempt</a> once - a whopping 13-part series explaining monads in C# (still well worth reading as a history of LINQ, the closest thing to monadic computation C# has). Yet in C#, Java, or Ruby, those problems are usually solved differently: existing <a rel="external" href="https://github.com/louthy/csharp-monad">monad libraries</a> feel needlessly complicated where a simple <code>if</code> statement or <code>null</code> check gets the job done. You end up fighting the type system, verbose annotations, and awkward syntax just to force a "monadic" shape onto a language that isn't asking for it.</p>
+<p>It only clicked once I stepped into a world where purity was the rule, and saw what it feels like to invert control completely - describing what your program should do as pure data, and pushing the messy I/O to the very edge.</p>
+<p>Learning new things is hard, especially with years of experience behind you, and unlearning old habits is even harder. Yet I haven't felt this excited about learning since teaching myself Pascal as a kid. If you've ever felt like you've had <a href="/posts/enough/">Enough!</a> of fighting mocks, IoC containers, and the same tangled complexity year after year, it's worth stepping into a completely different paradigm just to see how the other half solves it.</p>
+<p><em>I also gave a talk based on this post at Wix Engineering, <a rel="external" href="https://www.youtube.com/watch?v=g1EvM4CbUvM">Journey to Functional Programming</a>, and later wrote a follow-up about what happened once that paradigm actually flipped in <a href="/posts/becoming-foolish/">Becoming Foolish</a>.</em></p>
+<div class="video-wrapper">
+    <iframe 
+        src="https://www.youtube.com/embed/g1EvM4CbUvM" 
+        title="YouTube video player" 
+        frameborder="0" 
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+        allowfullscreen>
+    </iframe>
+</div>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;enough&#x2F;" rel="next" title="Enough!">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Enough!</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;becoming-foolish&#x2F;" rel="prev" title="Becoming Foolish">
+        <span class="nav-title">Becoming Foolish</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

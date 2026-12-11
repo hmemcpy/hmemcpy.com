@@ -1,0 +1,195 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documenting your public API easily with ReSharper and GhostDoc | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;documenting-your-public-api-easily-with-resharper-and-ghostdoc&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Documenting your public API easily with ReSharper and GhostDoc">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;documenting-your-public-api-easily-with-resharper-and-ghostdoc&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Documenting your public API easily with ReSharper and GhostDoc</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2010-11-17T16:54:10Z">2010-11-17</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          3 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;documenting-your-public-api-easily-with-resharper-and-ghostdoc&#x2F;index.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>In my <a href="/posts/finding-static-fields-in-solution-using-resharper-and-agent-smith-plug-in/">previous post</a> on how to find static fields in the entire solution using ReSharper and a free ReSharper plug-in, <a rel="external" href="http://code.google.com/p/agentsmithplugin/">Agent Smith</a>, I briefly mentioned that the described trick can be used to aid documenting the public API. Some people have asked me to elaborate, so here goes:</p>
+<span id="continue-reading"></span>
+<p>Typically, documented API should cover all public implementations, classes and interfaces. Visual Studio provides a mechanism called <a rel="external" href="http://msdn.microsoft.com/en-us/magazine/cc302121.aspx">XML Comments</a>, which allows you to decorate your classes, methods, fields and properties with XML, and later generate documentation from those comments. A free add-in for Visual Studio called <a rel="external" href="http://submain.com/products/ghostdoc.aspx">GhostDoc</a> can assist documenting the API - by pressing a shortcut key (default is Ctrl-Shift-D) on any part of the class (i.e. methods, properties, etc.) it will generate a stub XML comment.</p>
+<blockquote>
+    <p>For best results, default comments generated by GhostDog should almost always be replaced with a proper description.</p>
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;documenting-your-public-api-easily-with-resharper-and-ghostdoc&#x2F;image1.png" alt="" loading="lazy" decoding="async">
+</figure>
+    
+</blockquote>
+<p>Depending on your preferences, you may not want to document any internal implementation. For this example, we will find all public members (methods, fields, etc.), except in <code>internal</code> classes.</p>
+<p>After installing Agent Smith plug-in and GhostDoc (and optionally disabling Agent Smith's built-in naming conventions, which might conflict with those of ReSharper), go to <strong>ReSharper Options - C# - Formatting style - Agent Smith code style settings</strong>, and remove all existing rules:
+
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;documenting-your-public-api-easily-with-resharper-and-ghostdoc&#x2F;image2.png" alt="" loading="lazy" decoding="async">
+    
+</figure>
+
+</p>
+<p>Now press <strong>Add</strong> on the left hand side, and select <em>Public</em> under Visibility:
+
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;documenting-your-public-api-easily-with-resharper-and-ghostdoc&#x2F;image3.png" alt="" loading="lazy" decoding="async">
+    
+</figure>
+
+</p>
+<p>This will create a rule called <strong>Public Declaration</strong>, and will be applied to any member (method, property, field, etc.) having <code>public</code> visibility.</p>
+<p>On the right hand side, under <em>Except</em>, press <strong>Add</strong> and add the following:
+
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;documenting-your-public-api-easily-with-resharper-and-ghostdoc&#x2F;image4.png" alt="" loading="lazy" decoding="async">
+    
+</figure>
+
+</p>
+<p>This will add the exception on internal classes.</p>
+<p>The steps above will add a suggestion <em>Public declaration should have XML comment.</em> to all matching members across the solution. In order to find all of them, use either the Code Issues Inspector, or turn Agent Smith's <em>Members must have XML comment</em> suggestion in Inspection Severity to <em>Show as error</em>, and navigate the errors using ReSharper shortcut keys. Both methods are further detailed in my <a href="/posts/finding-static-fields-in-solution-using-resharper-and-agent-smith-plug-in/">previous post</a>.</p>
+<p>Press Ctrl-Shift-D (or whatever is bound to GhostDoc's <strong>Document This</strong> command) on each matching member, and give a proper description, replacing the default generated comment. Please view the <a rel="external" href="http://msdn.microsoft.com/en-us/library/b2s063f7.aspx">XML Documentation Comments guide</a> on MSDN for best practices.</p>
+<p>Happy documenting!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;finding-static-fields-in-solution-using-resharper-and-agent-smith-plug-in&#x2F;" rel="next" title="Finding static fields in solution using ReSharper and Agent Smith plug-in">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Finding static fields in solution using ReSharper and Agent Smith plug-in</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;how-to-fix-visual-studio-2008-not-building-x64-c-projects&#x2F;" rel="prev" title="How to fix Visual Studio 2008 not building x64 C++ projects">
+        <span class="nav-title">How to fix Visual Studio 2008 not building x64 C++ projects</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

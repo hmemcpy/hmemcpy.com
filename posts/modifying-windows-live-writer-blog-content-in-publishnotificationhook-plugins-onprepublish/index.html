@@ -1,0 +1,174 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modifying Windows Live Writer blog content in PublishNotificationHook plugins&#x27; OnPrePublish | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;modifying-windows-live-writer-blog-content-in-publishnotificationhook-plugins-onprepublish&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Modifying Windows Live Writer blog content in PublishNotificationHook plugins&#x27; OnPrePublish">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;modifying-windows-live-writer-blog-content-in-publishnotificationhook-plugins-onprepublish&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Modifying Windows Live Writer blog content in PublishNotificationHook plugins&#x27; OnPrePublish</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2011-04-23T18:51:49Z">2011-04-23</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          2 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;modifying-windows-live-writer-blog-content-in-publishnotificationhook-plugins-onprepublish.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>I'm writing a <a href="http://msdn.microsoft.com/en-us/library/ff747355.aspx" target="_blank">PublishNotificationHook</a> plugin for Windows Live Writer (don't worry, I will soon reveal what it is), and I noticed that there doesn't seem to be a way to control the contents (text or HTML) of the blog post in this type of plugin.</p>
+<span id="continue-reading"></span>
+<p>Further digging led me to understand that there used to be a method modify the contents via Reflection, as described by <a href="http://scottisafooldev.wordpress.com" target="_blank">ScottIsAFool</a>, Live Writer MVP and author of many great plugins, using his <a href="http://scottisafooldev.wordpress.com/2008/06/03/new-writer-plugins-using-the-new-sdk/" target="_blank">WriterUtils</a>, however this doesn't seem to work anymore with the latest version of Live Writer 2011.</p>
+<p>I had discovered that on a Japanese blog called <a href="https://web.archive.org/web/20191210161045/http://blog.sharplab.net/" target="_blank">SharpLab</a>, someone had posted <a href="https://web.archive.org/web/20191210161045/https://web.archive.org/web/20110904074221/http://blog.sharplab.net/computer/cprograming/windowslivewriter/433/" target="_blank">a way</a> to excavate an internal BlogManager object, which is used by Live Writer to edit the actual blog posts. The code needed a slight modification, but with the result I was able to modify the contents of my blog post!</p>
+<p>I extracted this into an extension method, use this at your own risk!</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #928374;font-style: italic;">// based on an old blog post in Japanese: https://web.archive.org/web/20191210161045/https://web.archive.org/web/20110904074221/http://blog.sharplab.net/computer/cprograming/windowslivewriter/433/</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">// The field was moved to a base type in the latest version of Live Writer</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">using</span><span style="color: #B8BB26;"> System</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Reflection</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">using</span><span style="color: #B8BB26;"> WindowsLive</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Writer</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Api</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">using</span><span style="color: #B8BB26;"> WindowsLive</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Writer</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Extensibility</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">BlogClient</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">using</span><span style="color: #B8BB26;"> WindowsLive</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Writer</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">PostEditor</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">namespace</span><span style="color: #B8BB26;"> WindowsLiveWriterPlugin</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Extensions</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">    public static class</span><span style="color: #FABD2F;"> PublishingContextExtensions</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    {</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">        public static</span><span style="color: #FB4934;"> void</span><span style="color: #B8BB26;"> ReplaceText</span><span style="color: #A89984;">(</span><span style="color: #FE8019;">this</span><span style="color: #FABD2F;"> IPublishingContext publishingContext</span><span style="color: #A89984;">,</span><span style="color: #FB4934;"> string</span><span style="color: #FABD2F;"> newText</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        {</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">            FieldInfo</span><span style="color: #8EC07C;"> fieldInfo =</span><span style="color: #83A598;"> publishingContext</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">GetType</span><span style="color: #A89984;">().</span><span style="color: #83A598;">BaseType</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">GetField</span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">_editingContext</span><span style="color: #A89984;">&quot;,</span><span style="color: #83A598;"> BindingFlags</span><span style="color: #A89984;">.</span><span style="color: #83A598;">NonPublic</span><span style="color: #8EC07C;"> |</span><span style="color: #83A598;"> BindingFlags</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Instance</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">            BlogPostEditingManager</span><span style="color: #8EC07C;"> manager =</span><span style="color: #A89984;"> (</span><span style="color: #FABD2F;">BlogPostEditingManager</span><span style="color: #A89984;">)</span><span style="color: #83A598;">fieldInfo</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">GetValue</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">publishingContext</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">            BlogPost</span><span style="color: #8EC07C;"> blogPost =</span><span style="color: #A89984;"> (</span><span style="color: #FABD2F;">BlogPost</span><span style="color: #A89984;">)</span><span style="color: #83A598;">publishingContext</span><span style="color: #A89984;">.</span><span style="color: #83A598;">PostInfo</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #83A598;">            blogPost</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Contents</span><span style="color: #8EC07C;"> = newText</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #83A598;">            manager</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">EditPost</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">new</span><span style="color: #FABD2F;"> BlogPostEditingContext</span><span style="color: #A89984;">(</span><span style="color: #83A598;">manager</span><span style="color: #A89984;">.</span><span style="color: #83A598;">BlogId</span><span style="color: #A89984;">,</span><span style="color: #8EC07C;"> blogPost</span><span style="color: #A89984;">));</span></span>
+<span class="giallo-l"><span style="color: #A89984;">        }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;announcing-plain-text-offenders&#x2F;" rel="next" title="Announcing Plain Text Offenders">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Announcing Plain Text Offenders</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;supercharging-your-resharper-navigation-fu-with-camel-humps&#x2F;" rel="prev" title="Supercharging your ReSharper navigation-fu with Camel Humps">
+        <span class="nav-title">Supercharging your ReSharper navigation-fu with Camel Humps</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

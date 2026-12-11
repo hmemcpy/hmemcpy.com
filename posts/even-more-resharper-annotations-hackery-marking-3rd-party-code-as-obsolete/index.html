@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Even more ReSharper Annotations hackery: marking 3rd party code as obsolete | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;even-more-resharper-annotations-hackery-marking-3rd-party-code-as-obsolete&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Even more ReSharper Annotations hackery: marking 3rd party code as obsolete">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;even-more-resharper-annotations-hackery-marking-3rd-party-code-as-obsolete&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Even more ReSharper Annotations hackery: marking 3rd party code as obsolete</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2013-03-24T23:16:14Z">2013-03-24</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          3 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;even-more-resharper-annotations-hackery-marking-3rd-party-code-as-obsolete.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>As part of transitioning to a new API, I wanted a way to mark the old API as obsolete, so that Visual Studio (or ReSharper) would flag using of the old API as an error.</p>
+<span id="continue-reading"></span>
+<p>Normally, the <a rel="external" href="http://msdn.microsoft.com/en-us/library/system.obsoleteattribute.aspx"><code>ObsoleteAttribute</code></a> does exactly that - marks certain methods or types as obsolete, and has a constructor overload to specify whether the usage will be treated as an error or not. Unfortunately, in my case there was no source code for the old API (it was used as a 3<sup>rd</sup>-party DLL), and there's no way to apply the Obsolete attribute to external DLLs without modifying the assembly using IL-rewriting tools.</p>
+<p>It had occurred to me that perhaps this would be possible to achieve using one of <a rel="external" href="http://www.jetbrains.com/resharper/webhelp/Code_Analysis__External_Annotations.html">ReSharper's External Annotations</a>, but there are no built-in annotations for this kind of task. The annotations mechanism is used to decorate various .NET types and methods with special attributes that provide ReSharper with additional information. Turns out, it is possible to use the same mechanism to apply the Obsolete attribute as well! This way, ReSharper could mark the usage as an error, even if it's not really a compilation error (which is good enough for me!).</p>
+<p>I <a href="/posts/preventing-resharpers-implicitly-captured-closure-warning-in-fakeiteasy-unit-tests/">previously wrote</a> about how to add external annotations using XML files. According to ReSharper's documentation, external annotation XMLs can be placed in one of the following locations:</p>
+<ul>
+<li><code>[ReSharper install directory]\Bin\ExternalAnnotations\[Assembly name].xml</code></li>
+<li><code>[ReSharper install directory]\Bin\ExternalAnnotations\[Assembly name]\[Any name].xml</code>, where <code>[Assembly name]</code> is the assembly name without the version</li>
+<li>Alongside the assembly, named <code>[Assembly name].ExternalAnnotations.xml</code></li>
+</ul>
+<p>Since the old assembly was under my control, I chose the 3<sup>rd</sup> option, to place the annotations XML next to the assembly, and in the source control. This way, every team member that uses ReSharper will have this annotation enabled by simply updating to the latest source.</p>
+<p>The external annotations XMLs are the same format as <a rel="external" href="http://msdn.microsoft.com/en-us/library/fsbx0t7x.aspx">XML documentation</a> files, generated by Visual Studio when you build your assembly. Supposing our assembly name is <strong><code>Acme.OldServiceBusImpl.dll</code></strong>, and the type we want to make obsolete is called <strong><code>EventBus</code></strong>, we need to create a file called <strong><code>Acme.OldServiceBusImpl.ExternalAnnotations.xml</code></strong>, and place it beside the DLL. The file has the following content:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="xml"><span class="giallo-l"><span style="color: #83A598;">&lt;</span><span style="color: #8EC07C;">assembly</span><span style="color: #FABD2F;"> name</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">Acme.OldEventBusImpl</span><span style="color: #A89984;">&quot;</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  &lt;</span><span style="color: #8EC07C;">member</span><span style="color: #FABD2F;"> name</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">T:Acme.OldEventBusImpl.EventBus</span><span style="color: #A89984;">&quot;</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    &lt;</span><span style="color: #8EC07C;">attribute</span><span style="color: #FABD2F;"> ctor</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">M:System.ObsoleteAttribute.#ctor(System.String,System.Boolean)</span><span style="color: #A89984;">&quot;</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">      &lt;</span><span style="color: #8EC07C;">argument</span><span style="color: #83A598;">&gt;</span><span>Use Acme.NewServiceBusImpl.ServiceBus instead.</span><span style="color: #83A598;">&lt;/</span><span style="color: #8EC07C;">argument</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">      &lt;</span><span style="color: #8EC07C;">argument</span><span style="color: #83A598;">&gt;</span><span>true</span><span style="color: #83A598;">&lt;/</span><span style="color: #8EC07C;">argument</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    &lt;/</span><span style="color: #8EC07C;">attribute</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">  &lt;/</span><span style="color: #8EC07C;">member</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">&lt;/</span><span style="color: #8EC07C;">assembly</span><span style="color: #83A598;">&gt;</span></span></code></pre>
+<p>This specifies that for an assembly named <code>Acme.OldServiceBusImpl</code>, having a type <code>Acme.OldEventBusImpl.EventBus</code>, add an attribute instance of <code>ObsoleteAttribute</code> with the constructor overload <a rel="external" href="http://msdn.microsoft.com/en-us/library/961hff5d.aspx"><code>ObsoleteAttribute(string, bool)</code></a>, the boolean indicating the usage is considered an error.</p>
+<p>After adding the XML file and reloading your project, ReSharper will now mark the usage of this type as an error! Your code will still compile, but <a rel="external" href="http://www.youtube.com/watch?v=j-n_yxJqYi0">you'll get red on you</a>!</p>
+<img title="" style="border-left-width: 0px; border-right-width: 0px; background-image: none; border-bottom-width: 0px; padding-top: 0px; padding-left: 0px; display: inline; padding-right: 0px; border-top-width: 0px" border="0" alt="" src="http://i1.wp.com/hmemcpy.com/wp-content/uploads/2013/03/image6.png?resize=624%2C69" data-recalc-dims="1" />
+<p>Happy hacking!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;more-fun-with-resharper-annotations-in-asp-net-mvc&#x2F;" rel="next" title="More fun with ReSharper annotations in ASP.NET MVC!">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">More fun with ReSharper annotations in ASP.NET MVC!</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;first-rule-of-unit-testing-dont-do-it-yet&#x2F;" rel="prev" title="First Rule of Unit Testing: Don&#x27;t do it! (yet)">
+        <span class="nav-title">First Rule of Unit Testing: Don&#x27;t do it! (yet)</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

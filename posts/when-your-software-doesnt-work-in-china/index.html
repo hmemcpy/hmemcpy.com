@@ -1,0 +1,180 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>When your software doesn&#x27;t work in China | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;when-your-software-doesnt-work-in-china&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="When your software doesn&#x27;t work in China">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;when-your-software-doesnt-work-in-china&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">When your software doesn&#x27;t work in China</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2011-03-17T13:57:31Z">2011-03-17</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          3 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;when-your-software-doesnt-work-in-china.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>I had an interesting bug submitted by a user, he wrote that <a href="http://www.typemock.com" target="_blank">our product</a> was crashing in his Visual Studio 2010, which was a Traditional Chinese edition.</p>
+<p><a href="https://web.archive.org/web/20121107234920/http://www.typemock.com:80/typemock-isolator-product3/" target="_blank">Typemock Isolator</a>, being a Visual Studio add-in, adds a menu next to the Tools menu in Visual Studio. It does so by looking for an index of the <em>Tools</em> menu in the main menu bar, and simply adding the <em>Typemock</em> menu after it. However, the <em>Tools</em> menu is only called that in the English locale. In other languages, the menu might be called differently. In French, for instance, it's called <em>Outils</em>.</p>
+<span id="continue-reading"></span>
+<p>When creating a new Visual Studio 2008 Add-in (under Other Project Types - Extensibility), if selected the <em>Yes, create a Tools menu item</em> in page 4 of the wizard, the following code is generated in <code>OnConnect</code> method after completing the wizard:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #8EC07C;">..</span><span>.</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">string</span><span style="color: #8EC07C;"> resourceName</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">ResourceManager</span><span style="color: #8EC07C;"> resourceManager = new</span><span style="color: #FABD2F;"> ResourceManager</span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">MyAddin.CommandBar</span><span style="color: #A89984;">&quot;,</span><span style="color: #83A598;"> Assembly</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">GetExecutingAssembly</span><span style="color: #A89984;">());</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">CultureInfo</span><span style="color: #8EC07C;"> cultureInfo = new</span><span style="color: #FABD2F;"> CultureInfo</span><span style="color: #A89984;">(</span><span style="color: #83A598;">_applicationObject</span><span style="color: #A89984;">.</span><span style="color: #83A598;">LocaleID</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">if</span><span style="color: #A89984;"> (</span><span style="color: #83A598;">cultureInfo</span><span style="color: #A89984;">.</span><span style="color: #83A598;">TwoLetterISOLanguageName</span><span style="color: #8EC07C;"> ==</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">zh</span><span style="color: #A89984;">&quot;)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">    System</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">Globalization</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">CultureInfo</span><span style="color: #8EC07C;"> parentCultureInfo =</span><span style="color: #83A598;"> cultureInfo</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Parent</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #8EC07C;">    resourceName =</span><span style="color: #83A598;"> String</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Concat</span><span style="color: #A89984;">(</span><span style="color: #83A598;">parentCultureInfo</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Name</span><span style="color: #A89984;">, &quot;</span><span style="color: #B8BB26;">Tools</span><span style="color: #A89984;">&quot;);</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">else</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #8EC07C;">    resourceName =</span><span style="color: #83A598;"> String</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Concat</span><span style="color: #A89984;">(</span><span style="color: #83A598;">cultureInfo</span><span style="color: #A89984;">.</span><span style="color: #83A598;">TwoLetterISOLanguageName</span><span style="color: #A89984;">, &quot;</span><span style="color: #B8BB26;">Tools</span><span style="color: #A89984;">&quot;);</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span>
+<span class="giallo-l"><span style="color: #8EC07C;">toolsMenuName =</span><span style="color: #83A598;"> resourceManager</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">GetString</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">resourceName</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span style="color: #8EC07C;">..</span><span>.</span></span></code></pre>
+<p>Unfortunately, this auto-generated code violates almost every known good coding practice. In particular, it gives no clues as to why <em>zh</em> is different, and why it's handled separately.</p>
+<p>Visual Studio menus are localized in the following way: a resource file, CommandBar.resx, is added to the project. This resource file contains translations of all common menus in Visual Studio, and each entry is defined by appending the <a href="http://en.wikipedia.org/wiki/List_of_ISO_639-1_codes" target="_blank">two-letter ISO language code</a> to the menu name, so that the entry for <em>Debug</em> in Spanish, for example, is <strong>esDebug</strong>.</p>
+<p>There are two separate entries for both Traditional and Simplified Chinese in the resource file, and the entries are prefixed with zh-CHS and zh-CHT (zh is a short for <a href="http://en.wiktionary.org/wiki/Zh%C5%8Dngw%C3%A9n" target="_blank">Zhōngwén</a>). Those identifiers refer to the old culture names. Since Windows Vista, the <a href="http://blogs.msdn.com/b/shawnste/archive/2007/12/13/zh-hans-zh-hant-and-the-old-zh-chs-zh-cht.aspx" target="_blank">new <em>zh-Hans</em> and <em>zh-Hant</em></a> names are used, and the older names are kept for backwards compatibility. They can be found in the <a href="http://msdn.microsoft.com/en-us/library/system.globalization.cultureinfo.parent.aspx" target="_blank">Parent property</a> of the CultureInfo, specifying the current Visual Studio <a href="http://msdn.microsoft.com/en-us/library/0h88fahh.aspx" target="_blank">Locale ID (LCID)</a>.</p>
+<p>Now that I had an understanding why <em>zh</em> was different, I was able to solve the bug by simply checking for the Chinese culture, and returning the correct identifier:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">private</span><span style="color: #FB4934;"> string</span><span style="color: #B8BB26;"> GetCurrentLocaleName</span><span style="color: #A89984;">(</span><span style="color: #FABD2F;">CultureInfo cultureInfo</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">    // Chinese (Traditional and Simplified) use &quot;old&quot; locale code,</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;">    // zh-CHT and zh-CHS, which is the name of the parent culture</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    if</span><span style="color: #A89984;"> (</span><span style="color: #83A598;">cultureInfo</span><span style="color: #A89984;">.</span><span style="color: #83A598;">TwoLetterISOLanguageName</span><span style="color: #8EC07C;"> == ChineseTwoLetterISOLanguageName</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">        return</span><span style="color: #83A598;"> cultureInfo</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Parent</span><span style="color: #A89984;">.</span><span style="color: #83A598;">Name</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FB4934;">    return</span><span style="color: #83A598;"> cultureInfo</span><span style="color: #A89984;">.</span><span style="color: #83A598;">TwoLetterISOLanguageName</span><span style="color: #A89984;">;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;upgrading-tortoisehg-to-v2-0&#x2F;" rel="next" title="Upgrading TortoiseHg to v2.0">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Upgrading TortoiseHg to v2.0</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;book-review-zero-day-a-novel-by-mark-russinovich&#x2F;" rel="prev" title="Book Review: Zero Day: A Novel by Mark Russinovich">
+        <span class="nav-title">Book Review: Zero Day: A Novel by Mark Russinovich</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

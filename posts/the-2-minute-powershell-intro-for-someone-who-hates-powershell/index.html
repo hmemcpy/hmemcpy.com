@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The 2-minute PowerShell intro for someone who &quot;hates PowerShell&quot; | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;the-2-minute-powershell-intro-for-someone-who-hates-powershell&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="The 2-minute PowerShell intro for someone who &quot;hates PowerShell&quot;">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;the-2-minute-powershell-intro-for-someone-who-hates-powershell&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">The 2-minute PowerShell intro for someone who &quot;hates PowerShell&quot;</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2014-12-10T14:06:25Z">2014-12-10</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          4 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;the-2-minute-powershell-intro-for-someone-who-hates-powershell&#x2F;index.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>Hi, I'm a developer, and I hate PowerShell<sup>*</sup>. For no reason in particular, PowerShell just never seemed that appealing for me as a developer, as it was always marketed towards sysadmins. And I never liked the syntax - all those dollar signs reminded me of PHP.</p>
+<span id="continue-reading"></span>
+<p>This recently changed, however. A client had a set of legacy perl scripts which nobody could maintain anymore - and I was tasked with rewriting them. Having recently spent some time writing a script for <a rel="external" href="http://boxstarter.org/">Boxstarter</a> - an amazing tool that allows you to automate software and environment installations of new machines, powered by <a rel="external" href="https://chocolatey.org/">Chocolatey</a>, in PowerShell, I thought that it could be a good fit for the task. I knew the language is powerful enough to allow the creation of those very useful tools, so I decided to give it a shot. I was not disappointed!</p>
+<p>Luckily, you already have all the tools you need to get started! Every Windows machine comes with both PowerShell and PowerShell ISE (Integrated Scripting Environment) already installed.</p>
+
+
+  
+
+<figure>
+    <img src="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;the-2-minute-powershell-intro-for-someone-who-hates-powershell&#x2F;image.png" alt="Figure 1: PowerShell ISE - an IDE for PowerShell with code completion (IntelliSense) and an integrated debugger." loading="lazy" decoding="async">
+    
+</figure>
+
+<p>Here's what you need to know about PowerShell:</p>
+<p>You can do most of your development and debugging in the ISE - no need to type individual instructions in the PowerShell console. It's great as a REPL, but nothing beats an IDE. Tip: select a few lines in the ISE and press F8 - only those lines will be executed!</p>
+<h2 id="what-s-so-great-about-powershell">What's so great about PowerShell?</h2>
+<p><strong>It's dynamic</strong> - every variable can be treated as anything, but also support explicit typing (which are checked at runtime). Variables are prefixed with the <code>$</code> sign.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="powershell"><span class="giallo-l"><span style="color: #A89984;">$</span><span style="color: #83A598;">my</span><span style="color: #8EC07C;"> =</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">some string</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">$</span><span style="color: #83A598;">my</span><span style="color: #8EC07C;"> =</span><span style="color: #D3869B;"> 23</span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;"># Runtime error: Cannot convert value &quot;23&quot; to type &quot;System.Xml.XmlDocument&quot;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">[</span><span style="color: #FE8019;">xml</span><span style="color: #A89984;">]$</span><span style="color: #83A598;">myXml</span><span style="color: #8EC07C;"> =</span><span style="color: #A89984;"> $</span><span style="color: #83A598;">my</span><span> </span></span></code></pre>
+<p><strong>It's pipelined</strong> - every variable or the output of every function can be piped as an input to another function using the pipe (<code>|</code>) operator. It's extremely useful when dealing with collections and other enumerable objects - allowing you to filter the elements and transform the result into whatever you need.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="powershell"><span class="giallo-l"><span style="color: #928374;font-style: italic;"># a LINQ-like querying with pipelining. </span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;"># The $_ is similar to C#&#39;s lambda argument &quot;x&quot;, e.g. Where(x =&gt; x.Name == &quot;chrome&quot;) </span></span>
+<span class="giallo-l"><span style="color: #A89984;">$</span><span style="color: #83A598;">ids</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Get-Process</span><span style="color: #8EC07C;"> |</span><span style="color: #FABD2F;"> Where-Object</span><span style="color: #A89984;"> {$</span><span style="color: #D3869B;">_</span><span style="color: #FE8019;">.Name</span><span style="color: #8EC07C;"> -eq</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">chrome</span><span style="color: #A89984;">&quot; }</span><span style="color: #8EC07C;"> |</span><span style="color: #FABD2F;"> Select-Object</span><span style="color: #8EC07C;"> -</span><span>Property ID </span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;"># Where-Object and Select-Object can also be written &quot;where&quot; and &quot;select&quot;: </span></span>
+<span class="giallo-l"><span style="color: #A89984;">$</span><span style="color: #83A598;">ids</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Get-Process</span><span style="color: #8EC07C;"> |</span><span style="color: #FB4934;"> where</span><span style="color: #A89984;"> {$</span><span style="color: #D3869B;">_</span><span style="color: #FE8019;">.Name</span><span style="color: #8EC07C;"> -like</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">chrome</span><span style="color: #A89984;">&quot; }</span><span style="color: #8EC07C;"> |</span><span> select </span><span style="color: #8EC07C;">-</span><span>Property ID </span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;"># &quot;where&quot; and &quot;select&quot; are aliases. Use Get-Alias to see all aliases in PowerShell.</span></span></code></pre>
+<p><strong>It supports everything you know from .NET -</strong> although PowerShell defines its own idioms with regards to common operations, such as formatting strings for joining paths, you can use all objects from .NET to do the same thing.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="powershell"><span class="giallo-l"><span style="color: #A89984;">$</span><span style="color: #83A598;">combined</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> Join-Path</span><span style="color: #A89984;"> $</span><span style="color: #83A598;">rootDirectory</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">mySubdirectory</span><span style="color: #A89984;">&quot;</span><span> </span></span>
+<span class="giallo-l"><span style="color: #928374;font-style: italic;"># can be written as: $combined = [System.IO.Path]::Combine($rootDirectory, &quot;mySubdirectory&quot;)</span></span></code></pre>
+<p><strong>It's concise</strong> - everything in PowerShell can be verbose or very concise. By leveraging aliases there are many ways to say what you mean. Here's an example: the following function gets a list of changed files between two SVN revisions, by executing the <a rel="external" href="http://svnbook.red-bean.com/en/1.7/svn.ref.svn.c.diff.html">svn diff</a> command, outputting the result as XML which looks like this:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="xml"><span class="giallo-l"><span style="color: #83A598;">&lt;?</span><span style="color: #8EC07C;">xml</span><span style="color: #FABD2F;"> version</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">1.0</span><span style="color: #A89984;">&quot;</span><span style="color: #FABD2F;"> encoding</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">UTF-8</span><span style="color: #A89984;">&quot;</span><span style="color: #83A598;">?&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">&lt;</span><span style="color: #8EC07C;">diff</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">&lt;</span><span style="color: #8EC07C;">paths</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">&lt;</span><span style="color: #8EC07C;">path</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">   item</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">added</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">   props</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">none</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">   kind</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">file</span><span style="color: #A89984;">&quot;</span><span style="color: #83A598;">&gt;</span><span>hello.txt</span><span style="color: #83A598;">&lt;/</span><span style="color: #8EC07C;">path</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">&lt;</span><span style="color: #8EC07C;">path</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">   item</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">modified</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">   props</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">none</span><span style="color: #A89984;">&quot;</span></span>
+<span class="giallo-l"><span style="color: #FABD2F;">   kind</span><span>=</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">file</span><span style="color: #A89984;">&quot;</span><span style="color: #83A598;">&gt;</span><span>other.txt</span><span style="color: #83A598;">&lt;/</span><span style="color: #8EC07C;">path</span><span style="color: #83A598;">&gt;</span><span>   </span></span>
+<span class="giallo-l"><span style="color: #83A598;">&lt;/</span><span style="color: #8EC07C;">paths</span><span style="color: #83A598;">&gt;</span></span>
+<span class="giallo-l"><span style="color: #83A598;">&lt;/</span><span style="color: #8EC07C;">diff</span><span style="color: #83A598;">&gt;</span></span></code></pre>
+<p>This XML is stored into an <code>$output</code> object, which is defined as a .NET <code>XmlDocument</code>. The object is than being queried via XPath to get only items of kind 'file' which are 'modified'. Finally, only the text of the node is selected.</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="powershell"><span class="giallo-l"><span style="color: #FE8019;">function</span><span style="color: #FABD2F;"> Get-SvnDiff</span><span style="color: #A89984;">($</span><span style="color: #83A598;">fromRevision</span><span style="color: #8EC07C;">,</span><span style="color: #A89984;"> $</span><span style="color: #83A598;">toRevision</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  [</span><span style="color: #FE8019;">xml</span><span style="color: #A89984;">]$</span><span style="color: #83A598;">output</span><span style="color: #8EC07C;"> = &amp;</span><span> svn diff </span><span style="color: #8EC07C;">-</span><span>r </span><span style="color: #A89984;">$(&quot;</span><span style="color: #B8BB26;">{0}:{1}</span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> -f</span><span style="color: #A89984;"> $</span><span style="color: #83A598;">fromRevision</span><span style="color: #8EC07C;">,</span><span style="color: #A89984;"> $</span><span style="color: #83A598;">toRevision</span><span style="color: #A89984;">)</span><span style="color: #8EC07C;"> --</span><span>summarize </span><span style="color: #8EC07C;">--</span><span>xml</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  $</span><span style="color: #83A598;">output</span><span style="color: #FE8019;">.SelectNodes</span><span style="color: #A89984;">(&quot;</span><span style="color: #B8BB26;">/diff/paths/path[@item=&#39;modified&#39; and @kind=&#39;file&#39;]</span><span style="color: #A89984;">&quot;)</span><span style="color: #8EC07C;"> |</span><span style="color: #FB4934;"> %</span><span style="color: #A89984;"> { $</span><span style="color: #D3869B;">_</span><span>.</span><span style="color: #A89984;">&quot;</span><span style="color: #B8BB26;">#text</span><span style="color: #A89984;">&quot;}</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>Quite a lot is going on in this example, which demonstrate the Power of PowerShell:</p>
+<ul>
+<li>A process is started with the <code>&amp;</code> symbol. Can also be started with <a rel="external" href="http://technet.microsoft.com/en-us/library/hh849848.aspx">Start-Process</a> for more options.</li>
+<li>Strings can be formatted with <code>-f</code>, however in this case they are a part of an expression, and have to be escaped into their own expression by using <code>$()</code>.</li>
+<li>The <code>%</code> symbol is an alias of <code>foreach</code>, which is an alias of <code>ForEach-Object</code>. Use <code>Get-Alias -Definition ForEach-Object</code> to see all the alias definitions, or <code>Get-Alias %</code>, for example.</li>
+<li>The last line in a function (or selection) is what gets returned (or printed out). In this case, the result of the last line is a single string, containing the value 'other.txt' (it's the only modified file). If there was more than one result, the return would be an array.</li>
+<li>Finally, to call this method, we use <code>Get-SvnDiff 1000 2000</code>, and we can use the pipe operator (<code>|</code>) to continue modifying the returned values.</li>
+</ul>
+<p>And that's it! Sure, there is way more to know about PowerShell, but this should be more than enough to get started, or at least, not to get lost when reading and writing simple scripts.</p>
+<p>Happy scripting!</p>
+<hr/>
+<p><sup>*</sup>Well, slightly less now.</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;my-top-3-favorite-windows-productivity-tools&#x2F;" rel="next" title="My top 3 favorite Windows productivity tools!">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">My top 3 favorite Windows productivity tools!</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;how-to-get-changed-files-from-svn-between-two-revisions-with-powershell&#x2F;" rel="prev" title="How to get changed files from SVN between two revisions with PowerShell">
+        <span class="nav-title">How to get changed files from SVN between two revisions with PowerShell</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

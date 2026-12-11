@@ -1,0 +1,185 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Running multithreaded unit tests with FakeItEasy | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;running-multithreaded-unit-tests-with-fakeiteasy&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Running multithreaded unit tests with FakeItEasy">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;running-multithreaded-unit-tests-with-fakeiteasy&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">Running multithreaded unit tests with FakeItEasy</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2012-12-11T21:39:08Z">2012-12-11</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          2 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;running-multithreaded-unit-tests-with-fakeiteasy.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>While running some of my tests today, I suddenly got an <code>IndexOutOfRangeException</code>, with the following stack trace:</p>
+<span id="continue-reading"></span><pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="plain"><span class="giallo-l"><span>   at System.Collections.Generic.List`1.Add(T item)</span></span>
+<span class="giallo-l"><span>   at FakeItEasy.Core.FakeScope.AddInterceptedCall(FakeManager fakeManager, ICompletedFakeObjectCall call)</span></span>
+<span class="giallo-l"><span>   at FakeItEasy.Core.FakeManager.RecordInterceptedCall(InterceptedCallAdapter interceptedCall)</span></span>
+<span class="giallo-l"><span>   at FakeItEasy.Core.FakeManager.Intercept(IWritableFakeObjectCall fakeObjectCall)</span></span>
+<span class="giallo-l"><span>   at FakeItEasy.Core.FakeManager.Proxy_CallWasIntercepted(Object sender, CallInterceptedEventArgs e)</span></span>
+<span class="giallo-l"><span>   at FakeItEasy.Creation.CastleDynamicProxy.CastleDynamicProxyGenerator.ProxyInterceptor.RaiseCallWasIntercepted(IInvocation invocation)</span></span>
+<span class="giallo-l"><span>   at FakeItEasy.Creation.CastleDynamicProxy.CastleDynamicProxyGenerator.ProxyInterceptor.Intercept(IInvocation invocation)</span></span>
+<span class="giallo-l"><span>   at Castle.DynamicProxy.AbstractInvocation.Proceed()</span></span>
+<span class="giallo-l"><span>   at Castle.Proxies.ObjectProxy_3.Info(String format, Object[] args)&lt;/pre&gt;</span></span></code></pre>
+<p>The code under test was using Tasks to do some work in the background, and was using a fake instance of an <code>ILogger</code>, which was created with <a rel="external" href="https://github.com/FakeItEasy/FakeItEasy">FakeItEasy</a> and passed to the code under test.</p>
+<p>The above stack trace shows a classic symptom of a thread-safety issue. Searching for this issue led me to <a rel="external" href="https://web.archive.org/web/20140210064508/http://code.google.com:80/p/fakeiteasy/issues/detail?id=31">this bug report</a>, where a similar problem was described. Patrik HÃ¤gne, the creator of FakeItEasy, argues that using threading in tests is always problematic, however provides a nice and elegant solution to work around the problem.</p>
+<p>The problem, of course, that the fake instance of the logger was not thread-safe, causing the underlying interceptor to incorrectly record the calls made to the fake logger object. However, when creating fake objects with FakeItEasy, it's possible to specify build options for the fake instance. This is where Patrik's solution comes in: wrap the fake instance with a syncronization interceptor, which can be applied in the following way:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #83A598;">    A</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Fake</span><span style="color: #A89984;">&lt;</span><span style="color: #FABD2F;">ILogger</span><span style="color: #A89984;">&gt;(</span><span style="color: #FABD2F;">x</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #83A598;"> x</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Synchronized</span><span style="color: #A89984;">());</span></span></code></pre>
+<p>Where <code>Synchronized()</code> is an extension method you can define in your tests:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">public static class</span><span style="color: #FABD2F;"> MyPersonalFakeExtensions</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  public static</span><span style="color: #FABD2F;"> IFakeOptionsBuilder</span><span style="color: #B8BB26;"> Synchronized</span><span style="color: #A89984;">(</span><span style="color: #FE8019;">this</span><span style="color: #FABD2F;"> IFakeOptionsBuilder builder</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  {</span></span>
+<span class="giallo-l"><span style="color: #FB4934;">    return</span><span style="color: #83A598;"> builder</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">OnFakeCreated</span><span style="color: #A89984;">(</span><span style="color: #FABD2F;">fake</span><span style="color: #8EC07C;"> =&gt;</span><span> </span></span>
+<span class="giallo-l"><span style="color: #83A598;">	Fake</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">GetFakeManager</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">fake</span><span style="color: #A89984;">).</span><span style="color: #B8BB26;">AddInterceptionListener</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">new</span><span style="color: #FABD2F;"> CallSynchronizer</span><span style="color: #A89984;">()));</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>And <code>CallSynchronizer</code> is an implementation of <code>IInterceptionListener</code>, which simply adds locking around method execution:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">public class</span><span style="color: #FABD2F;"> CallSynchronizer</span><span style="color: #A89984;"> :</span><span style="color: #FABD2F;"> IInterceptionListener</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">  private static readonly</span><span style="color: #FB4934;"> object</span><span style="color: #8EC07C;"> synchronizationLock = new</span><span style="color: #FB4934;"> object</span><span style="color: #A89984;">();</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  public</span><span style="color: #FB4934;"> void</span><span style="color: #B8BB26;"> OnBeforeCallIntercepted</span><span style="color: #A89984;">(</span><span style="color: #FABD2F;">IWritableFakeObjectCall call</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  {</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    Monitor</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Enter</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">synchronizationLock</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span></span>
+<span class="giallo-l"></span>
+<span class="giallo-l"><span style="color: #FE8019;">  public</span><span style="color: #FB4934;"> void</span><span style="color: #B8BB26;"> OnAfterCallIntercepted</span><span style="color: #A89984;">(</span><span style="color: #FABD2F;">IWritableFakeObjectCall call</span><span style="color: #A89984;">)</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  {</span></span>
+<span class="giallo-l"><span style="color: #83A598;">    Monitor</span><span style="color: #A89984;">.</span><span style="color: #B8BB26;">Exit</span><span style="color: #A89984;">(</span><span style="color: #8EC07C;">synchronizationLock</span><span style="color: #A89984;">);</span></span>
+<span class="giallo-l"><span style="color: #A89984;">  }</span><span>	</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>And that's it - using this code you can create a thread-safe fake objects to use in your tests, if you require.</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;how-to-disable-windows-narrator-appearing-on-win-enter-in-windows-8&#x2F;" rel="next" title="How to disable Windows Narrator appearing on Win-Enter in Windows 8">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">How to disable Windows Narrator appearing on Win-Enter in Windows 8</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;turning-old-and-busted-asynchronous-code-into-new-asyncawait-enabled-hotness-with-taskcompletionsourcet&#x2F;" rel="prev" title="Turning old and busted asynchronous code into new async&#x2F;await-enabled hotness with TaskCompletionSource&lt;T&gt;">
+        <span class="nav-title">Turning old and busted asynchronous code into new async&#x2F;await-enabled hotness with TaskCompletionSource&lt;T&gt;</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+

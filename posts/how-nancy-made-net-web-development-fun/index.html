@@ -1,0 +1,170 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>How Nancy made .NET Web development fun! | In Absentia</title>
+  <meta name="description" content="by Igal Tabachnik">
+  <meta name="keywords" content="programming, software, scala, haskell, functional programming">
+  <meta name="theme-color" content="#f8f6f2">
+  <link rel="canonical" href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;how-nancy-made-net-web-development-fun&#x2F;">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="How Nancy made .NET Web development fun!">
+  <meta property="og:description" content="by Igal Tabachnik">
+  <meta property="og:url" content="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;how-nancy-made-net-web-development-fun&#x2F;">
+  
+    <meta property="og:site_name" content="In Absentia">
+  
+  
+
+  
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:site" content="@hmemcpy">
+  
+
+  
+    <link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://hmemcpy.com/atom.xml">
+  
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+  <link rel="stylesheet" href="https://hmemcpy.com/linen.css?h=00f6bf60677f0bc16ce9">
+<link rel="stylesheet" href="/site-chrome.css">
+  <script defer src="/site-search.js"></script>
+</head>
+
+<body id="top">
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+
+  <header class="blog-mast">
+    <nav class="mast-nav" aria-label="Primary navigation">
+  <a class="mast-handle" href="/">@hmemcpy</a>
+  <div class="mast-links">
+    <a href="/">Home</a>
+    <a href="/blog/">Blog</a>
+    <a href="&#x2F;talks-i-liked&#x2F;">Talks I liked</a><a href="&#x2F;cv.pdf">CV</a>
+  </div>
+      <div class="header-search" id="header-search">
+        <button class="search-toggle" type="button" aria-label="Search posts" aria-expanded="false" aria-controls="search-panel">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <div id="search-panel" hidden>
+        <input
+          type="search"
+          id="search-input"
+          class="search-input"
+          placeholder="Search…"
+          autocomplete="off"
+          aria-label="Search posts"
+          aria-controls="search-results"
+          aria-describedby="search-hint"
+        >
+        <span class="chrome-sr" id="search-hint">Press slash to focus search</span>
+        <ul class="search-results" id="search-results" aria-live="polite" aria-label="Search results" hidden></ul>
+        </div>
+      </div>
+</nav>
+
+    <div class="blog-name"><a href="/blog/">In Absentia</a></div>
+  </header>
+
+  <main class="main" id="main-content" tabindex="-1">
+    <div class="main-inner">
+      
+<article class="post-block">
+  <header class="post-header">
+    <h1 class="post-title">How Nancy made .NET Web development fun!</h1>
+    
+    <div class="post-meta">
+      <span class="post-meta-item">
+        <span class="post-meta-item-icon"><i class="far fa-calendar" aria-hidden="true"></i></span>
+        <time datetime="2014-03-17T15:35:48Z">2014-03-17</time>
+      </span>
+
+      
+
+      
+        <span class="post-meta-item">
+          <span class="post-meta-item-icon"><i class="far fa-clock" aria-hidden="true"></i></span>
+          5 min read
+        </span>
+      
+
+      
+        <a class="edit-link" href="https:&#x2F;&#x2F;github.com&#x2F;hmemcpy&#x2F;hmemcpy.com/edit/main/content/posts&#x2F;how-nancy-made-net-web-development-fun.md" target="_blank" rel="noopener" title="Edit on GitHub">
+          <i class="fa-solid fa-pencil" aria-hidden="true"></i><span class="visually-hidden">Edit on GitHub</span>
+        </a>
+      
+
+      
+    </div>
+    
+  </header>
+
+  <div class="post-body">
+    <p>Let's get this out of the way first: this is <strong>not</strong> a post about how to use <a rel="external" href="http://nancyfx.org/">Nancy</a> - there are lots of blog posts out there, written by people far better at it than me!</p>
+<p>I am not a web developer. During my career I mostly worked on desktop applications (with occasional dab in the database land, typical CRUD stuff). Over the years my passion for development shifted towards building development tools (Visual Studio, ReSharper plugins), and my dayjob now having a blast building <a rel="external" href="https://web.archive.org/web/20250615123153/https://oz-code.com/">OzCode</a>, a debugging productivity tool for Visual Studio.</p>
+<span id="continue-reading"></span>
+<p>So I never had the chance to <em>do</em> web development. Every time I tried to do it, I gave up quickly, because I could never get the hang of it! I don't know JavaScript, and ASP.NET (even MVC and even Web API) make a lot of assumptions about how to structure and build web apps. Same goes for other web frameworks and languages - they're all great(!), but just not for me. Anything I ever tried to build, I quickly gave up (due to being stuck, or otherwise losing interest).</p>
+<p>Enter Nancy.</p>
+<p>When I first heard about Nancy, I was intrigued - an entire web application that fits in a tweet! If, in a highly unlikely event, you're reading about Nancy for the first time in this blog post, here's the canonical <em>hello world</em> app:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #FE8019;">public class</span><span style="color: #FABD2F;"> SampleModule</span><span style="color: #A89984;"> :</span><span style="color: #FABD2F;"> Nancy</span><span style="color: #A89984;">.</span><span style="color: #FABD2F;">NancyModule</span></span>
+<span class="giallo-l"><span style="color: #A89984;">{</span></span>
+<span class="giallo-l"><span style="color: #FE8019;">    public</span><span style="color: #B8BB26;"> SampleModule</span><span style="color: #A89984;">()</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    {</span></span>
+<span class="giallo-l"><span style="color: #83A598;">        Get</span><span style="color: #A89984;">[&quot;</span><span style="color: #B8BB26;">/</span><span style="color: #A89984;">&quot;]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> _</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">Hello World!</span><span style="color: #A89984;">&quot;;</span></span>
+<span class="giallo-l"><span style="color: #A89984;">    }</span></span>
+<span class="giallo-l"><span style="color: #A89984;">}</span></span></code></pre>
+<p>And with <a rel="external" href="http://scriptcs.net/">ScriptCS</a> being the hot new thing, hosting Nancy apps <a rel="external" href="https://github.com/adamralph/scriptcs-nancy">does not even require Visual Studio</a>!</p>
+<p>So what makes Nancy so appealing to me, a non-web developer? First and foremost - the people behind it! Nancy is a perfect example of the Open Source spirit - with <a rel="external" href="http://nancyfx.org/contribs.html">more than 160 contributors</a>, making it a fun, well-documented, well-tested, accessible framework for everyone and everything!</p>
+<p>But what I like most about Nancy has nothing to do with its actual application - it has to do with the way it works under the covers. Demonstrated by one of Nancy's lead developers, Andreas Håkansson (<a rel="external" href="https://twitter.com/TheCodeJunkie">@TheCodeJunkie</a> on twitter), in the <a rel="external" href="https://www.youtube.com/watch?v=7jg0u-YaRxQ">Guerilla Framework Design</a> talk at DevDay, Nancy uses lots of cool C# language hacks to achieve simplicity and make using of the framework as simple as possible!</p>
+<p>Want examples? Let's start with the <em>hello world</em> app above: there are at least 3 cool things that don't require you to understand exactly how they work. For example, the funky <code>= _ =&gt;</code> <em>smiley face</em>. While aesthetically pleasing, this is a lambda expression, defining the body of the HTTP Get method, with the route <em>/</em>. This lambda passes a parameter which is a dynamic dictionary (specified by underscore in the above example). This dictionary contains, among other things, the URL parameters, so they can be used immediately inside the method body, e.g.:</p>
+<pre class="giallo" style="color: #EBDBB2; background-color: #282828;"><code data-lang="csharp"><span class="giallo-l"><span style="color: #83A598;">Get</span><span style="color: #A89984;">[&quot;</span><span style="color: #B8BB26;">/greet/{name}</span><span style="color: #A89984;">&quot;]</span><span style="color: #8EC07C;"> =</span><span style="color: #FABD2F;"> parameters</span><span style="color: #8EC07C;"> =&gt;</span><span style="color: #A89984;"> &quot;</span><span style="color: #B8BB26;">Hello </span><span style="color: #A89984;">&quot;</span><span style="color: #8EC07C;"> +</span><span style="color: #83A598;"> parameters</span><span style="color: #A89984;">.</span><span style="color: #83A598;">name</span><span style="color: #A89984;">;</span></span></code></pre>
+<p>Here, the underscore has been replaced with the named argument <code>parameters</code>, and now, everyone who issues an HTTP GET to the address /greet/Igal, for example, the value <em>Igal</em> will be captured in the parameter <code>name</code> in the dynamic dictionary, and will just be there, available to use!</p>
+<p>Another thing to note is that the lambda returns a string, but it somehow renders fine in the browser. The <code>Get</code> property (along with other HTTP verbs that Nancy provides) expects a <code>Func&lt;dynamic, dynamic&gt;</code> as a return result of the lambda, so it doesn't really matter. The conversion is taken care under the hood of Nancy, which defines a lot of <a rel="external" href="http://msdn.microsoft.com/en-us/library/z5z9kes2.aspx">implicit conversions</a> to covert strings to valid response content, and integers to valid HTTP codes! This means that you can simply <em><code>return 404;</code></em> from a body of a Nancy route, and it will auto-magically become <code>HttpStatusCode.NotFound</code> that Nancy understands.</p>
+<p>Everything in Nancy is expandable, configurable and overridable. Nancy is built with testability, extensibility and pluggability in mind, which means that almost everything you need it to do (support another View engine, hosting platform, custom IoC container, etc.) is just a NuGet package away. Which is just awesome, as there are <a rel="external" href="https://www.nuget.org/packages?q=nancy">tons of things</a> you can add to Nancy.</p>
+<p>Finally, no post of mine can be complete without mentioning tooling. I love productivity addins, and I believe there should be a tool for anything! This is why I created <a rel="external" href="https://github.com/hmemcpy/Nancy.ReSharper">a plugin for ReSharper</a>, bringing some of ReSharper's goodness to Nancy! It adds support to navigating and creating to Views, code completion and other validations. Everything that was until now available only in ASP.NET MVC (with ReSharper's help), is now also available for Nancy!</p>
+<p>In conclusion, if you're dabbling in web development, you should definitely give Nancy a try! It's the only framework that made someone like me, a complete web development noob, be productive and actually create something useful!</p>
+<p>Happy hacking!</p>
+
+  </div>
+
+  
+  <footer class="post-footer">
+    
+
+    
+<div class="post-nav">
+  
+    <div class="post-nav-item post-nav-next">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;installing-vsix-extension-via-msi-without-devenv-setup&#x2F;" rel="next" title="Installing a .vsix Extension via MSI without &quot;devenv &#x2F;setup&quot;">
+        <i class="fa fa-angle-left"></i> <span class="nav-title">Installing a .vsix Extension via MSI without &quot;devenv &#x2F;setup&quot;</span>
+      </a>
+    </div>
+  
+  
+    <div class="post-nav-item post-nav-prev">
+      <a href="https:&#x2F;&#x2F;hmemcpy.com&#x2F;posts&#x2F;roslyn-its-got-electrolytes&#x2F;" rel="prev" title="Roslyn! It&#x27;s got Electrolytes!">
+        <span class="nav-title">Roslyn! It&#x27;s got Electrolytes!</span> <i class="fa fa-angle-right"></i>
+      </a>
+    </div>
+  
+</div>
+
+  </footer>
+  
+</article>
+
+    </div>
+  </main>
+
+  <footer class="contact-footer">
+  <p>&copy; 2009–2026 Igal Tabachnik</p>
+  <a href="#top">Back to top ↑</a>
+</footer>
+
+</body>
+</html>
+
